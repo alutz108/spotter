@@ -5,6 +5,7 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Pick a workout:** chest, arms, legs, shoulders, back, push, pull, back/bi, full body, or full body without legs. Each gives you exercises, sets, reps and weights from your own history
 - **Or let it pick:** it finds the pattern in your recent workouts (a muscle split, push/pull, full body, or named routines like A, B, C, D) and gives you what comes next
 - **Feedback on each workout:** what went up, what went down, sets that were too light, muscles you've skipped
+- **Workout history:** every workout you've logged, with feedback on the whole workout, each exercise and each set
 - **Adjusts** for how you feel, your goal, your time and your equipment
 - **Personal:** your name, coaching style, weekly target, a goal lift, how much of each muscle group you want, how each workout felt, and exercises you never want to see
 - **Weight and strength:** charts the body weight you keep in Hevy and compares it with whether your lifts are going up
