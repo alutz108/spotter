@@ -33,6 +33,7 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
 .pl i{display:block;width:clamp(26px,60%,64px);border-radius:9px;box-shadow:inset 7px 0 #ffffff38,inset -7px 0 #0003;font:700 22px/1 "Barlow Condensed",sans-serif;display:grid;place-items:center}
 .bar button[aria-pressed=true] strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px}
 .bar strong,.bar small{display:block}.bar strong{font:700 clamp(13px,2.4vw,19px)/1.3 "Barlow Condensed","Arial Narrow",sans-serif}.bar{gap:4px}.bar small{font-size:13px}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin-top:16px}.types button{background:#0000002e;color:#fff;border-color:#ffffff80;padding:6px;line-height:1.15;font-weight:600;font-size:15px}.types button[aria-pressed=true]{background:#fff;color:#171414;border-color:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:12px;background:var(--soft);padding-block:16px}
 .ctl label{font-size:14px;color:var(--mute);flex:1 1 140px}.ctl select{display:block;width:100%;margin-top:3px}
 ol,ul{list-style:none;padding:0;margin:14px 0}
@@ -57,8 +58,9 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <div class="top"><b>Spotter</b><button class="ghost" id="refresh" hidden>Refresh</button></div>
  <p id="hi" hidden></p><h1 id="head">Add your Hevy log</h1><p id="why">Spotter reads the workouts you log in Hevy, tells you what went well and what to fix, and plans your next one.</p>
  <p id="mine" hidden></p><button class="ghost" id="open" hidden>Personalize</button>
+ <div class="types" id="types" role="group" aria-label="Choose a workout"></div>
  <div class="bar" id="bar"></div>
- <p id="cap" hidden>Plate size and number: working sets in the last 14 days. Tap a plate to train it today.</p>
+ <p id="cap" hidden>Plate size and number: working sets in the last 14 days. Tap a plate for that workout.</p>
 </header>
 <div id="app" hidden>
 <div class="band ctl">
@@ -67,7 +69,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <label>Time<select id="time"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option></select></label>
  <label>Equipment<select id="eq"><option value="gym">Full gym</option><option value="free">Free weights only</option></select></label>
 </div>
-<section class="band"><h2>Suggested workout</h2><p id="lead"></p><ol id="plan"></ol>
+<section class="band"><h2 id="ph">Suggested workout</h2><p id="lead"></p><ol id="plan"></ol>
  <div class="row"><select id="target" hidden aria-label="Where to save"></select><button class="main" id="save" hidden>Save to Hevy</button><button id="copy">Copy as text</button></div>
  <p id="msg" role="status"></p>
  <p class="note">Weights are estimates from your log. Drop the weight if form slips, and stop if something hurts.</p></section>
@@ -110,7 +112,17 @@ Shoulders:[['Press','059E835D','Shoulder Press (Machine Plates)','M'],['Press','
 Arms:[['Biceps','37FCC2BB','Bicep Curl (Dumbbell)','F'],['Biceps','01A35BF9','EZ Bar Biceps Curl','F'],['Biceps','1E9A6B8E','Preacher Curl (Machine)','M'],['Triceps','93A552C6','Triceps Pushdown','M'],['Triceps','3092FADD','Triceps Extension (Machine)','M'],['Triceps','3765684D','Triceps Extension (Dumbbell)','F'],['Triceps','8347DFD1','Single Arm Tricep Extension (Dumbbell)','F'],['Second biceps','7E3BC8B6','Hammer Curl (Dumbbell)','F'],['Second biceps','AF328E3D','Bicep Curl (Machine)','M']],
 Core:[['Abs','EB43ADD4','Crunch (Machine)','M'],['Abs','C6C9B8A0','Plank','F','t'],['Abs','23A48484','Cable Crunch','M'],['Abs','A41C7261','Bicycle Crunch','F','r'],['Abs','F8356514','Hanging Leg Raise','F','r'],['More abs','C6C9B8A0','Plank','F','t'],['More abs','F8356514','Hanging Leg Raise','F','r'],['Hold','E3EDA509','Side Plank','F','t']]};
 const muscle=t=>{t=t.toLowerCase();for(const [m,r] of [['Core',/crunch|plank|leg raise|knee raise|sit ?up|ab wheel|russian|oblique|landmine 180/],['Legs',/squat|leg (press|ext|curl)|deadlift|lunge|calf|hip |glute|step ?up/],['Arms',/curl|tricep|skull|pushdown|dip machine/],['Shoulders',/shoulder|overhead press|upright|lateral raise|front raise|rear delt|reverse fly|face pull|viking|arnold|military|shrug/],['Cardio',/rowing|treadmill|running|cycling|elliptical|walking/],['Back',/row|pull ?down|pull ?up|chin ?up|pullover|back ext/],['Chest',/bench|chest|fly|push ?up|dip/]])if(r.test(t))return m;return 'Other'};
-let W=[],R=[],unit='lbs',src=null,at=0,focus=null,plan=[],swaps={},busy=0,armed=0;
+// ---- Workout types: exercises in priority order as [muscle, slot]; how many are used depends on the time setting ----
+const of=(m,...sl)=>sl.map(x=>[m,x]),A=(...sl)=>of('Arms',...sl);
+const TYPES={Chest:{ex:of('Chest','Press','Incline','Fly','Finisher','Press','Fly')},Arms:{ex:A('Biceps','Triceps','Second biceps','Triceps','Biceps','Triceps')},Legs:{ex:of('Legs','Quads','Hamstrings','Single leg or quads','Calves','Quads','Hamstrings')},
+Shoulders:{ex:of('Shoulders','Press','Side delts','Rear delts','Upright','Side delts','Press')},Back:{ex:of('Back','Pull down','Row','Second row','Rear delts','Row','Second row')},
+Push:{ex:[['Chest','Press'],['Shoulders','Press'],['Arms','Triceps'],['Chest','Incline'],['Shoulders','Side delts'],['Arms','Triceps']]},
+Pull:{ex:[['Back','Pull down'],['Back','Row'],['Arms','Biceps'],['Back','Rear delts'],['Back','Second row'],['Arms','Second biceps']]},
+BackBi:{n:'Back/Bi',ex:[['Back','Pull down'],['Back','Row'],['Arms','Biceps'],['Arms','Second biceps'],['Back','Second row'],['Arms','Biceps']]},
+Full:{n:'Full body',c:[4,6,8],ex:[['Legs','Quads'],['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Legs','Hamstrings'],['Core','Abs'],['Arms','Biceps'],['Arms','Triceps']]},
+Upper:{n:'Full body (no legs)',c:[4,6,8],ex:[['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Back','Pull down'],['Arms','Biceps'],['Arms','Triceps'],['Chest','Fly'],['Core','Abs']]},
+Core:{hide:1,ex:of('Core','Abs','More abs','Hold','Abs','More abs')}};
+let type=null,W=[],R=[],unit='lbs',src=null,at=0,plan=[],swaps={},touched=0,busy=0,armed=0;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('spotter-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spotter-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('spotter-'+k)}catch{}}};
 // ---- About the person: goal, style, avoided exercises, and how each workout felt ----
 let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',avoid:[],mix:{},...(LS.get('me')||{})},F=LS.get('felt')||{};
@@ -131,7 +143,7 @@ const round=v=>{const st=unit==='lbs'?(v<30?2.5:5):(v<14?1:2.5);return Math.max(
 const since=n=>n===999?'not in log':n===0?'today':n===1?'yesterday':n+' days ago';
 function pickFocus(){
  const maj=G.filter(m=>P.mix[m]!=='skip'&&(P.mix[m]==='more'||G.indexOf(m)<4)).map(m=>({m,d:last(m),x:(P.lift&&muscle(liftName(P.lift))===m?3:0)+(P.mix[m]==='more'?3:0)})).filter(x=>x.d>=2).sort((a,b)=>b.d+b.x-a.d-a.x||G.indexOf(a.m)-G.indexOf(b.m));
- const a=focus||maj.find(x=>P.mix[x.m]!=='little')?.m||maj[0]?.m||'Core',b=maj.find(x=>x.m!==a)?.m;return [a,b]}
+ const a=maj.find(x=>P.mix[x.m]!=='little')?.m||maj[0]?.m||'Core',b=maj.find(x=>x.m!==a)?.m;return [a,b]}
 function rx(id,kind,feel,core){
  const [lo,hi,rest]=core?[12,20,60]:GOAL[$('goal').value],h=hist(id),d=h[0]?ago(h[0].d):null,o={rest,lo,hi,sets:feel==='tired'||d===null||d>21?2:3,w:null};
  if(kind==='t'){const m=h[0]?Math.max(...h[0].s.map(s=>s.duration_seconds||0)):0;o.sec=m?m+5:30;o.why=m?`Last time ${m} seconds.`:'New for you. Stop when your hips sag.';return o}
@@ -148,7 +160,18 @@ function rx(id,kind,feel,core){
  else if(fl==='easy'){o.w=Math.max(o.w,tw)+(tw<30?(unit==='lbs'?2.5:1):(unit==='lbs'?5:2.5));o.why=`${prev} You said that workout was too easy, so this goes up.`}
  if(feel==='tired'){o.w=round(o.w*.9);o.why+=' Cut 10% for today.'}
  o.w=Math.round(o.w*2)/2;return o}
+function choose(t){type=t;touched=0;$('msg').textContent='';swaps={};LS.set('type',t?{t,d:day(Date.now())}:null);draw();$('ph').scrollIntoView({block:'start'})}
+function buildType(){
+ const T=TYPES[type],free=$('eq').value==='free',feel=$('feel').value,used=new Set(),n=(T.c||[4,5,6])[{30:0,45:1,60:2}[$('time').value]],whole=!!T.c;plan=[];
+ const g=Object.entries(CAT).flatMap(([m,l])=>l.filter(x=>x[1]===P.lift).map(x=>m+x[0]))[0];let legs=0;
+ const ex=T.ex.filter(([m])=>!whole||P.mix[m]!=='skip'&&(m!=='Legs'||P.mix.Legs!=='little'||!legs++)),gi=ex.findIndex(([m,q])=>m+q===g);if(gi>0)ex.unshift(ex.splice(gi,1)[0]);
+ const rank=x=>{const h=hist(x[1])[0];return h?ago(h.d):500};
+ ex.forEach(([m,slot],i)=>{if(plan.length>=n)return;const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])&&!used.has(x[1]));let o=ok.filter(x=>x[0]===slot);if(!o.length)o=ok;if(!o.length)return;
+  o.sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||rank(x)-rank(y));const key=type+i,x=o[(swaps[key]||0)%o.length];used.add(x[1]);const q=rx(x[1],x[4],feel,m==='Core');
+  if(feel==='fresh'&&q.sets===3&&plan.length<2)q.sets=4;plan.push({key,n:o.length,id:x[1],name:x[2],m,...q})});
+ return [T.ex[0][0]]}
 function build(){
+ if(type)return buildType();
  const [a,b]=pickFocus(),feel=$('feel').value,free=$('eq').value==='free',n={30:[2,1,1],45:[3,2,1],60:[4,3,1]}[$('time').value],used=new Set(),lil=P.mix[b]==='little';if(lil){n[0]+=n[1]-1;n[1]=1}if(P.mix.Core==='skip')n[2]=0;plan=[];
  [[a,n[0]],[b,n[1]],[a==='Core'?null:'Core',n[2]]].forEach(([m,c])=>{if(!m)return;
   const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])),gs=ok.find(x=>x[1]===P.lift)?.[0];let sl=[...new Set(ok.map(x=>x[0]))].sort((x,y)=>(y===gs)-(x===gs));if(lil&&m===b&&!gs){const old=q=>Math.min(...ok.filter(x=>x[0]===q).map(x=>{const h=hist(x[1])[0];return h?ago(h.d):500}));sl=sl.slice(0,2).sort((x,y)=>old(y)-old(x))}sl.slice(0,c).forEach(slot=>{
@@ -158,19 +181,23 @@ function build(){
  return [a,b]}
 const dose=p=>p.sec?`${p.sets} × ${p.sec} seconds`:`${p.sets} × ${p.lo}–${p.hi} reps`+(p.w?` at ${p.w} ${U()}`:'');
 function add(p,tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;p.append(e);return e}
-function title(){const [a,b]=pickFocus();return b?`${a} ${P.mix[b]==='little'?'with a little':'and'} ${b.toLowerCase()}`:a}
+function title(){if(type)return TYPES[type].n||type;const [a,b]=pickFocus();return b?`${a} ${P.mix[b]==='little'?'with a little':'and'} ${b.toLowerCase()}`:a}
 function draw(){
  const [a,b]=build(),done=W.length&&ago(W[0].start_time)===0,run=[1,2,3].every(n=>W.some(w=>ago(w.start_time)===n));
  $('head').textContent=(done?'Next up: ':'')+(done?title().toLowerCase():title())+(done?'':' today');
- const d=last(a);$('why').textContent=(done?'You already trained today. ':run?'You trained the last three days, so a rest day is a good call. If you do go: ':'')+(d<2&&focus?`Heads up: you trained ${a.toLowerCase()} ${since(d)}. Two days between sessions is better.`:`${a}: last trained ${since(d)}.`+(b?` ${b}: ${since(last(b))}.`:''));
- const bar=$('bar');bar.replaceChildren();G.forEach((m,i)=>{const n=sets(m,14),x=add(bar,'button');x.setAttribute('aria-pressed',m===a);x.onclick=()=>{focus=m;swaps={};draw()};
+ const ms=type?[...new Set(plan.map(p=>p.m))]:[a],stale=ms.filter(m=>last(m)>21&&last(m)<999),recent=ms.filter(m=>m!=='Core'&&last(m)<2),intro=done?'You already trained today. ':run?'You trained the last three days, so a rest day is a good call. If you do go: ':'';
+ $('why').textContent=intro+(type?(recent.length?`Heads up: you trained ${list(recent.map(m=>m.toLowerCase()))} ${since(Math.min(...recent.map(last)))}. Two days between sessions is better.`:`Your pick. Last trained: ${ms.map(m=>m.toLowerCase()+' '+since(last(m))).join(', ')}.`):`${a}: last trained ${since(last(a))}.`+(b?` ${b}: ${since(last(b))}.`:''));
+ $('ph').textContent=type?title()+' workout':'Suggested workout';
+ const ty=$('types');ty.replaceChildren();[[null,'Pick for me'],...Object.entries(TYPES).filter(([,v])=>!v.hide).map(([k,v])=>[k,v.n||k])].forEach(([k,n])=>{const x=add(ty,'button',n);x.setAttribute('aria-pressed',type===k);x.onclick=()=>choose(k)});
+ const bar=$('bar');bar.replaceChildren();G.forEach((m,i)=>{const n=sets(m,14),x=add(bar,'button');x.setAttribute('aria-pressed',type?ms.includes(m):m===a);x.onclick=()=>choose(m);
   const p=add(x,'div',null,'pl'),t=add(p,'i',n);t.style.cssText=`height:${44+Math.min(n,20)*5.6}px;`+(n?`background:${COL[i]};color:${m==='Chest'||m==='Shoulders'?'#171414':'#fff'}`:'border:2px dashed #fff;background:#a01218;box-shadow:none');
   add(x,'strong',m);const q=last(m);add(x,'small',q===999?'none':q===0?'today':q+'d ago')});
  $('cap').hidden=false;
- $('lead').textContent=d>21&&d<999?`First ${a.toLowerCase()} work in ${d} days: two sets each and lighter weights on anything you've been away from. Expect some soreness.`:'Rest until your breathing settles, and keep one or two reps in reserve on each set.';
+ $('lead').textContent=stale.length?`First ${list(stale.map(m=>m.toLowerCase()))} work in ${Math.min(...stale.map(last))} days: two sets each and lighter weights on anything you've been away from. Expect some soreness.`:'Rest until your breathing settles, and keep one or two reps in reserve on each set.';
  const ol=$('plan');ol.replaceChildren();plan.forEach(p=>{const li=add(ol,'li'),l=add(li,'div');add(l,'h3',p.name);add(l,'div',dose(p),'rx');add(l,'p',p.why);if(p.id===P.lift)add(l,'p','Works toward your goal.').style.fontWeight=600;const ac=add(li,'div',null,'acts');
-  const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
+  const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
   if(p.n>1){const s=document.createElement('button');s.textContent='Swap';ac.prepend(s);s.setAttribute('aria-label','Swap '+p.name);s.onclick=()=>{swaps[p.key]=(swaps[p.key]||0)+1;draw()}}});
+ if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t)||(!type&&R.find(r=>r.title.startsWith('Spotter: ')&&!Object.entries(TYPES).some(([k,v])=>r.title==='Spotter: '+(v.n||k)))))?.id||''}
  disarm();person()}
 function person(){
  const h=new Date().getHours(),li=(t)=>add($('prog'),'li',t),now=Date.now();$('prog').replaceChildren();
@@ -190,11 +217,12 @@ function person(){
   li(`Comeback: ${pl(big.i+1,'training day')} since your ${big.n}-day break.`+(all?` ${back} of ${pl(all,'lift')} back to your best from the six months before it.`:''))}
  if(!$('prog').children.length)li('Set a goal below and Spotter will track it here.');
  $('no').replaceChildren();if(P.avoid.length){add($('no'),'p','Never suggested. Tap one to bring it back.');P.avoid.forEach(id=>{const b=add($('no'),'button',liftName(id)||id);b.onclick=()=>{P.avoid=P.avoid.filter(x=>x!==id);LS.set('me',P);draw()}})}}
-function form(){$('mix').replaceChildren();G.forEach(m=>{const l=add($('mix'),'label',m),x=add(l,'select');x.id='mix'+m;[['','Normal'],['more','More'],['little','A little'],['skip','None']].forEach(([v,t])=>{add(x,'option',t).value=v});x.value=P.mix[m]||'';x.onchange=()=>{P.mix[m]=x.value;LS.set('me',P);focus=null;swaps={};draw();feedback()}});const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).some(s=>s.weight_kg))n.set(e.exercise_template_id,[(n.get(e.exercise_template_id)?.[0]||0)+1,e.title])}));
+function form(){$('mix').replaceChildren();G.forEach(m=>{const l=add($('mix'),'label',m),x=add(l,'select');x.id='mix'+m;[['','Normal'],['more','More'],['little','A little'],['skip','None']].forEach(([v,t])=>{add(x,'option',t).value=v});x.value=P.mix[m]||'';x.onchange=()=>{P.mix[m]=x.value;LS.set('me',P);type=null;LS.set('type',null);swaps={};draw();feedback()}});const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).some(s=>s.weight_kg))n.set(e.exercise_template_id,[(n.get(e.exercise_template_id)?.[0]||0)+1,e.title])}));
  const l=$('plift');l.replaceChildren();add(l,'option','Not set').value='';[...n].sort((a,b)=>b[1][0]-a[1][0]).slice(0,40).forEach(([id,[,t]])=>{add(l,'option',t).value=id});if(P.lift&&!n.has(P.lift))add(l,'option',liftName(P.lift)||'Saved lift').value=P.lift;
  for(const k of ['name','tone','days','lift','target','by'])if(document.activeElement!==$('p'+k))$('p'+k).value=P[k];
  let t;try{t=localStorage.getItem('spotter-time')}catch{}if(!t&&W.length){const m=W.slice(0,15).map(w=>(new Date(w.end_time)-new Date(w.start_time))/6e4).sort((a,b)=>a-b),x=m[m.length>>1];$('time').value=x<38?'30':x<53?'45':'60'}}
 for(const k of ['name','tone','days','lift','target','by'])$('p'+k).onchange=()=>{P[k]=$('p'+k).value.trim();LS.set('me',P);if(W.length){draw();feedback()}};
+{const t=LS.get('type');if(t?.d===day(Date.now())&&TYPES[t.t])type=t.t}
 $('open').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({block:'start'})};
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const w=W.find(w=>w.id===$('pick').value)||W[0],k=fkey(w.start_time);if(F[k]===b.dataset.r)delete F[k];else F[k]=b.dataset.r;LS.set('felt',F);feedback();draw()});
 function review(w){
@@ -217,7 +245,7 @@ function review(w){
 function feedback(){const w=W.find(w=>w.id===$('pick').value)||W[0];if(!w)return;const r=review(w);$('verdict').textContent=r.verdict;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',felt(w.start_time)===b.dataset.r));$('sum').textContent=r.sum;
  for(const [id,a,z] of [['good',r.good,'You showed up and logged it.'],['fix',r.fix,'Nothing big. Repeat it and add a little weight.']]){$(id).replaceChildren();(a.length?a:[z]).forEach(x=>add($(id),'li',x))}}
 function fill(){form();const v=$('pick').value;$('pick').replaceChildren();W.slice(0,30).forEach(w=>{const o=add($('pick'),'option',`${ds(w.start_time)}: ${[...new Set(w.exercises.map(e=>muscle(e.title)))].slice(0,3).join(', ')}`);o.value=w.id});if(W.some(w=>w.id===v))$('pick').value=v;
- const t=$('target'),tv=t.value;t.replaceChildren();add(t,'option','As a new routine').value='';R.forEach(r=>{add(t,'option',`Replace routine “${r.title}”`).value=r.id});t.value=tv||R.find(r=>r.title.startsWith('Spotter'))?.id||''}
+ const t=$('target'),tv=t.value;t.replaceChildren();add(t,'option','As a new routine').value='';R.forEach(r=>{add(t,'option',`Replace routine “${r.title}”`).value=r.id});t.value=touched&&(!tv||R.some(r=>r.id===tv))?tv:''}
 const IDS={};Object.values(CAT).flat().forEach(x=>IDS[x[2].toLowerCase()]=x[1]);
 const slim=w=>({id:w.id,title:w.title,start_time:w.start_time,end_time:w.end_time,exercises:(w.exercises||[]).map(e=>({title:e.title,exercise_template_id:e.exercise_template_id,sets:(e.sets||[]).map(s=>({type:s.type,weight_kg:s.weight_kg,reps:s.reps,duration_seconds:s.duration_seconds}))}))});
 function keep(w,from){W=w.sort((a,b)=>new Date(b.start_time)-new Date(a.start_time)).slice(0,300);src=from;at=Date.now();return LS.set('log',{W,src,at})}
@@ -252,13 +280,13 @@ async function sync(){if(busy)return;busy=1;$('refresh').disabled=$('connect').d
  finally{busy=0;$('refresh').disabled=$('connect').disabled=false;if(W.length)$('refresh').textContent=src==='api'?'Refresh':'Update log'}}
 const text=()=>`Spotter: ${title()}\n`+plan.map(p=>`${p.name}: ${dose(p)}`).join('\n');
 function disarm(){armed=0;$('save').textContent=$('target').value?'Replace in Hevy':'Save to Hevy'}
-$('target').onchange=disarm;
+$('target').onchange=()=>{touched=1;disarm()};
 $('save').onclick=async()=>{const id=$('target').value,old=R.find(r=>r.id===id);
  if(id&&!armed){armed=1;$('save').textContent='Yes, replace it';$('msg').textContent=`This overwrites the exercises in “${old.title}”. Your logged workouts stay.`;return}
  const routine={title:'Spotter: '+title(),notes:'Suggested by Spotter',exercises:plan.map(p=>({exercise_template_id:p.id,superset_id:null,rest_seconds:p.rest,notes:`${dose(p)}. ${p.why}`,sets:Array.from({length:p.sets},()=>p.sec?{type:'normal',duration_seconds:p.sec}:{type:'normal',reps:p.lo,weight_kg:p.w?p.w*k2():null})}))};
  $('save').disabled=true;$('msg').textContent='Saving';
  try{await(id?api('routines/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({routine})}):api('routines',{method:'POST',body:JSON.stringify({routine:{...routine,folder_id:null}})}));
-  $('msg').textContent='Saved. Open Hevy and start “'+routine.title+'”.';try{R=(await api('routines?page=1&pageSize=10')).routines||R;fill()}catch{}}
+  $('msg').textContent='Saved. Open Hevy and start “'+routine.title+'”.';try{R=(await api('routines?page=1&pageSize=10')).routines||R;fill();draw()}catch{}}
  catch(e){$('msg').textContent=e.message+' Check your routines in Hevy before trying again.'}
  finally{$('save').disabled=false;disarm()}};
 $('copy').onclick=()=>navigator.clipboard.writeText(text()).then(()=>$('msg').textContent='Copied.',()=>$('msg').textContent='Copying was blocked in this view.');
