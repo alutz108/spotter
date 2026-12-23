@@ -51,6 +51,7 @@ a{color:inherit}#key{flex:1 1 180px}#conn select{margin-left:6px}#cmsg{font-weig
 #ask{flex:1 1 240px}.note{font-size:14px;color:var(--mute)}
 #msg{font-weight:500}#hi{font-weight:600;margin:0 0 4px}#mine{font-weight:500}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:14px 0}.form label{font-size:15px;color:var(--mute)}.form input,.form select{display:block;width:100%;margin-top:3px}
 summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{padding:10px 0;border-bottom:1px solid var(--line)}.meter{height:14px;border-radius:7px;background:var(--line);margin:8px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}
+#bh{margin:14px 0 6px}#bw{display:block;width:100%}#bw text{fill:var(--mute);font:14px Barlow,sans-serif}#bl li{padding:10px 0;border-bottom:1px solid var(--line)}
 .fb .rate{justify-content:flex-start;margin-top:12px}.rate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.acts{display:grid;gap:6px}#no button{margin:0 8px 8px 0}
 [hidden]{display:none!important}
 </style></head><body>
@@ -78,11 +79,13 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <label>Your name<input id="pname" autocomplete="given-name" maxlength="30"></label>
  <label>Coaching style<select id="ptone"><option value="blunt">Blunt</option><option value="even">Balanced</option><option value="kind">Encouraging</option></select></label>
  <label>Days a week you want to train<select id="pdays"><option value="">Not set</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+ <label>Body weight goal<select id="pbody"><option value="">Not set</option><option value="lose">Lose weight</option><option value="stay">Stay about the same</option><option value="gain">Gain weight</option></select></label>
  <label>Goal lift<select id="plift"></select></label>
  <label>Goal weight for one rep<input id="ptarget" type="number" inputmode="decimal" min="1" step="any"></label>
  <label>Reach it by (optional)<input id="pby" type="date"></label></div>
  <p><b>How much of each muscle do you want?</b><br>“A little” means one exercise mixed into another day, never a full day.</p><div class="form" id="mix"></div>
  <div id="no"></div><p class="note">Saves as you go, on this device only.</p></details></section>
+<section class="band fb" id="body"><h2>Weight and strength</h2><h3 id="bh"></h3><svg id="bw" height="170" role="img" aria-label="Body weight over time"></svg><ul id="bl"></ul></section>
 <section class="band fb"><div class="row"><h2>Workout feedback</h2><select id="pick" aria-label="Choose a workout"></select></div>
  <h3 id="verdict" style="margin-top:18px"></h3><p id="sum"></p>
  <div class="row rate"><span>How did it feel?</span><button data-r="easy">Too easy</button><button data-r="right">About right</button><button data-r="hard">Too hard</button></div>
@@ -91,7 +94,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <div class="row"><button class="main" id="ai">Copy for Claude</button><span id="ans" role="status"></span></div></section>
 </div>
 <section class="band fb" id="conn"><h2>Hevy connection</h2><p id="state" hidden></p>
- <div class="cols"><div><h3>Import a file</h3><p>Works with free Hevy. In Hevy, open Profile, Settings, Export &amp; Import Data, Export Data, then Export Workouts. Save the file and choose it here.</p>
+ <div class="cols"><div><h3>Import a file</h3><p>Works with free Hevy. In Hevy, open Profile, Settings, Export &amp; Import Data, Export Data, then Export Workouts. Save the file and choose it here. For your weight trend, do the same with Export Measurements.</p>
   <input type="file" id="csv" accept=".csv,text/csv,text/comma-separated-values" hidden><button class="main" id="import">Choose Hevy file</button></div>
  <div><h3>Live sync</h3><p>Needs Hevy Pro. Get your key in a browser at <a href="https://hevy.com/settings?developer">hevy.com/settings?developer</a>. Treat it like a password.</p>
   <div class="row"><input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your API key" aria-label="Hevy API key"><button id="connect">Connect</button></div></div></div>
@@ -122,10 +125,10 @@ BackBi:{n:'Back/Bi',ex:[['Back','Pull down'],['Back','Row'],['Arms','Biceps'],['
 Full:{n:'Full body',c:[4,6,8],ex:[['Legs','Quads'],['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Legs','Hamstrings'],['Core','Abs'],['Arms','Biceps'],['Arms','Triceps']]},
 Upper:{n:'Full body (no legs)',c:[4,6,8],ex:[['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Back','Pull down'],['Arms','Biceps'],['Arms','Triceps'],['Chest','Fly'],['Core','Abs']]},
 Core:{hide:1,ex:of('Core','Abs','More abs','Hold','Abs','More abs')}};
-let type=null,auto=null,W=[],R=[],unit='lbs',src=null,at=0,plan=[],swaps={},touched=0,busy=0,armed=0;
+let B=[],type=null,auto=null,W=[],R=[],unit='lbs',src=null,at=0,plan=[],swaps={},touched=0,busy=0,armed=0;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('spotter-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spotter-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('spotter-'+k)}catch{}}};
 // ---- About the person: goal, style, avoided exercises, and how each workout felt ----
-let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',avoid:[],mix:{},...(LS.get('me')||{})},F=LS.get('felt')||{};
+let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',body:'',avoid:[],mix:{},...(LS.get('me')||{})},F=LS.get('felt')||{};
 const say=(blunt,even,kind)=>({blunt,even,kind})[P.tone]||blunt,fkey=d=>String(Math.floor(new Date(d)/6e4)),felt=d=>F[fkey(d)];
 const liftName=id=>Object.values(CAT).flat().find(x=>x[1]===id)?.[2]||W.flatMap(w=>w.exercises).find(e=>e.exercise_template_id===id)?.title||'';
 const GOAL={muscle:[8,12,90],strength:[5,8,150],endurance:[12,16,60]};
@@ -223,7 +226,7 @@ function draw(){
   const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
   if(p.n>1){const s=document.createElement('button');s.textContent='Swap';ac.prepend(s);s.setAttribute('aria-label','Swap '+p.name);s.onclick=()=>{swaps[p.key]=(swaps[p.key]||0)+1;draw()}}});
  if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t))?.id||''}
- disarm();person()}
+ disarm();person();bodyDraw()}
 function person(){
  const h=new Date().getHours(),li=(t)=>add($('prog'),'li',t),now=Date.now();$('prog').replaceChildren();
  $('hi').hidden=!P.name;$('hi').textContent=`Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${P.name}`;$('open').hidden=!!(P.name||P.target||P.days);$('mine').hidden=true;
@@ -242,11 +245,34 @@ function person(){
   li(`Comeback: ${pl(big.i+1,'training day')} since your ${big.n}-day break.`+(all?` ${back} of ${pl(all,'lift')} back to your best from the six months before it.`:''))}
  if(!$('prog').children.length)li('Set a goal below and Spotter will track it here.');
  $('no').replaceChildren();if(P.avoid.length){add($('no'),'p','Never suggested. Tap one to bring it back.');P.avoid.forEach(id=>{const b=add($('no'),'button',liftName(id)||id);b.onclick=()=>{P.avoid=P.avoid.filter(x=>x!==id);LS.set('me',P);draw()}})}}
+// ---- Body weight from Hevy, next to strength ----
+const dn=x=>Math.round(new Date(x+'T00:00:00Z')/864e5),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,w1=k=>Math.round(k/k2()*10)/10;
+// Average change in estimated max for lifts done in the last 45 days and also in the 120 days before that
+function strength(){const ids=new Map();W.forEach(w=>{const d=ago(w.start_time);if(d>165)return;w.exercises.forEach(e=>{const b=best(work(e));if(!b?.weight_kg)return;const o=ids.get(e.exercise_template_id)||[0,0],i=d<=45?0:1;o[i]=Math.max(o[i],e1(b));ids.set(e.exercise_template_id,o)})});const c=[...ids.values()].filter(o=>o[0]&&o[1]).map(o=>(o[0]/o[1]-1)*100);return c.length>1?{p:avg(c),n:c.length}:null}
+function bodyDraw(){
+ const now=day(Date.now()),pts=B.map(x=>({...x,n:dn(x.d)})).filter(x=>x.n<=now).sort((a,b)=>a.n-b.n),rec=pts.filter(x=>now-x.n<=180),li=t=>add($('bl'),'li',t);$('bl').replaceChildren();$('bw').replaceChildren();const big=rec.length>1;$('bw').style.display=big?'block':'none';
+ if(!pts.length){$('bh').textContent='No body weight in Spotter yet';li(src==='api'?'Log your weight in Hevy, or let Hevy read it from Apple Health, then tap Refresh.':'In Hevy, export your measurements the same way you export workouts, then add that file here too.');return}
+ const L=pts.at(-1),late=pts.filter(x=>L.n-x.n<=6),old=pts.filter(x=>L.n-x.n>=21&&L.n-x.n<=42),kg=avg(late.map(x=>x.kg));let tr=null;
+ if(old.length){const k0=avg(old.map(x=>x.kg)),wk=(avg(late.map(x=>x.n))-avg(old.map(x=>x.n)))/7;tr={d:kg-k0,wk,rate:(kg-k0)/k0*100/wk,dir:Math.abs(kg-k0)/k0<.0075?'stay':kg>k0?'gain':'lose'}}
+ $('bh').textContent=!tr?`${w1(L.kg)} ${U()}`:tr.dir==='stay'?`Holding steady at about ${w1(kg)} ${U()}`:`${tr.dir==='gain'?'Up':'Down'} ${w1(Math.abs(tr.d))} ${U()} in about ${Math.round(tr.wk)} weeks, to ${w1(kg)}`;
+ if(now-L.n>14)li(`Your last weigh-in was ${now-L.n} days ago, so this may be out of date.`);
+ if(!tr)li('Weigh in for about a month and Spotter can show your trend.');
+ else{if(P.body)li(tr.dir===P.body?say('You\'re on track with your weight goal.','That matches your weight goal.','That\'s right where you wanted it. Nice work.'):`Your goal is to ${({lose:'lose weight',stay:'stay about the same',gain:'gain weight'})[P.body]}, and right now you're ${({lose:'losing',stay:'holding steady',gain:'gaining'})[tr.dir]}.`);
+  if(tr.dir==='lose'&&tr.rate<-1)li('That\'s more than 1% of your body weight a week, which is fast and can cost you muscle. Ease up, and see a doctor if you weren\'t trying to lose weight.')}
+ const st=strength();if(st){const D=[...new Set(W.map(w=>day(w.start_time)))],brk=D.slice(0,-1).map((d,i)=>[d-D[i+1],now-d]).find(x=>x[0]>21&&x[1]<=45)?.[0],p=Math.round(Math.abs(st.p)),dir=st.p>2?'up':st.p<-2?'down':'flat',head=`Strength: ${dir==='flat'?'about the same':dir+' about '+p+'%'} across ${st.n} lifts, last 45 days against the four months before.`;
+  li(head+(brk&&dir!=='up'?` You had a ${brk}-day break in there, so that's expected. Watch this over the next month.`:!tr?'':dir==='down'?(tr.dir==='lose'?' You\'re losing both, so slow the weight loss and keep your weights heavy.':' Consistent training will bring that back.'):tr.dir==='lose'?' Losing weight without losing strength is what you want to see.':tr.dir==='gain'?(dir==='up'?' Your weight and your lifts are climbing together.':' Your weight is climbing but your lifts aren\'t yet.'):dir==='up'?' Stronger at the same weight.':''))}
+ else li('Once you\'ve repeated a few lifts over a couple of months, Spotter will compare your strength with your weight.');
+ const h=P.lift?hist(P.lift):[];if(h.length&&best(h[0].s)?.weight_kg)li(`${liftName(P.lift)}: estimated max is ${(Math.max(...h.slice(0,3).flatMap(x=>x.s).map(e1))/kg).toFixed(2)} times your body weight.`);
+ const ft=pts.filter(x=>x.fat);if(ft.length>1)li(`Body fat: ${ft.at(-1).fat}%, from ${ft.find(x=>ft.at(-1).n-x.n<=180).fat}% earlier. Scales are rough on this, so go by the trend.`);
+ if(big){const wd=$('bw').clientWidth||340,ys=rec.map(x=>x.kg/k2()),lo=Math.min(...ys)-1,hi=Math.max(...ys)+1,x0=rec[0].n,x1=rec.at(-1).n||1,X=n=>8+(n-x0)/Math.max(1,x1-x0)*(wd-16),Y=v=>110-(v-lo)/(hi-lo)*82,E=(t,a,tx)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;$('bw').append(e)};
+  E('line',{x1:0,x2:wd,y1:142,y2:142,stroke:'var(--line)'});E('polyline',{points:rec.map((p,i)=>X(p.n)+','+Y(ys[i])).join(' '),fill:'none',stroke:'var(--red)','stroke-width':3,'stroke-linejoin':'round'});
+  [[0,'start'],[rec.length-1,'end']].forEach(([i,an])=>{E('circle',{cx:X(rec[i].n),cy:Y(ys[i]),r:5,fill:'var(--red)'});E('text',{x:an==='end'?wd-2:2,y:Y(ys[i])+((an==='end')===(ys.at(-1)<ys[0])?22:-11),'text-anchor':an},`${Math.round(ys[i]*10)/10} ${U()}`);E('text',{x:an==='end'?wd-2:2,y:162,'text-anchor':an},new Date(rec[i].d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))})}}
+let bwide=0;const bro=new ResizeObserver(e=>{const n=Math.round(e[0].contentRect.width);if(n&&n!==bwide){bwide=n;if(W.length)bodyDraw()}});bro.observe($('body'));
 function form(){$('mix').replaceChildren();G.forEach(m=>{const l=add($('mix'),'label',m),x=add(l,'select');x.id='mix'+m;[['','Normal'],['more','More'],['little','A little'],['skip','None']].forEach(([v,t])=>{add(x,'option',t).value=v});x.value=P.mix[m]||'';x.onchange=()=>{P.mix[m]=x.value;LS.set('me',P);type=null;LS.set('type',null);swaps={};draw();feedback()}});const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).some(s=>s.weight_kg))n.set(e.exercise_template_id,[(n.get(e.exercise_template_id)?.[0]||0)+1,e.title])}));
  const l=$('plift');l.replaceChildren();add(l,'option','Not set').value='';[...n].sort((a,b)=>b[1][0]-a[1][0]).slice(0,40).forEach(([id,[,t]])=>{add(l,'option',t).value=id});if(P.lift&&!n.has(P.lift))add(l,'option',liftName(P.lift)||'Saved lift').value=P.lift;
- for(const k of ['name','tone','days','lift','target','by'])if(document.activeElement!==$('p'+k))$('p'+k).value=P[k];
+ for(const k of ['name','tone','days','lift','target','by','body'])if(document.activeElement!==$('p'+k))$('p'+k).value=P[k];
  let t;try{t=localStorage.getItem('spotter-time')}catch{}if(!t&&W.length){const m=W.slice(0,15).map(w=>(new Date(w.end_time)-new Date(w.start_time))/6e4).sort((a,b)=>a-b),x=m[m.length>>1];$('time').value=x<38?'30':x<53?'45':'60'}}
-for(const k of ['name','tone','days','lift','target','by'])$('p'+k).onchange=()=>{P[k]=$('p'+k).value.trim();LS.set('me',P);if(W.length){draw();feedback()}};
+for(const k of ['name','tone','days','lift','target','by','body'])$('p'+k).onchange=()=>{P[k]=$('p'+k).value.trim();LS.set('me',P);if(W.length){draw();feedback()}};
 {const t=LS.get('type');if(t?.d===day(Date.now())&&TYPES[t.t])type=t.t}
 $('open').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({block:'start'})};
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const w=W.find(w=>w.id===$('pick').value)||W[0],k=fkey(w.start_time);if(F[k]===b.dataset.r)delete F[k];else F[k]=b.dataset.r;LS.set('felt',F);feedback();draw()});
@@ -281,8 +307,12 @@ function show(){const has=W.length>0,api=src==='api';$('app').hidden=!has;$('ref
 function csv(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1)out.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 function when(s){const m=/^(\d{1,2}) ([A-Za-z]{3})[a-z]*\.? (\d{4}),? (\d{1,2}):(\d{2})/.exec((s||'').trim());if(m&&MON.includes(m[2].toLowerCase()))return new Date(+m[3],MON.indexOf(m[2].toLowerCase()),+m[1],+m[4],+m[5]);const i=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s||'');return i?new Date(+i[1],i[2]-1,+i[3],+i[4],+i[5]):null}
+const isBody=t=>{const h=(csv(t.slice(0,4000))[0]||[]).map(x=>x.trim().toLowerCase());return h.includes('date')&&!h.includes('exercise_title')&&(h.includes('weight_lbs')||h.includes('weight_kg'))};
+function readBody(t){const rows=csv(t),h=rows.shift().map(x=>x.trim().toLowerCase()),l=h.indexOf('weight_lbs'),k=h.indexOf('weight_kg'),f=h.indexOf('fat_percent'),by={},p=x=>String(x).padStart(2,'0');
+ for(const r of rows){const raw=r[h.indexOf('date')]||'',d=when(raw),iso=/^\d{4}-\d\d-\d\d/.exec(raw)?.[0]||(d&&`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`),v=+(l>=0?r[l]:r[k]);if(iso&&v>0)by[iso]={d:iso,kg:l>=0?v*.45359237:v,fat:+r[f]||null}}
+ const a=Object.values(by);if(!a.length)throw Error('That measurements file has no body weights in it.');return a}
 function readCsv(t){const rows=csv(t),h=(rows.shift()||[]).map(x=>x.trim().toLowerCase()),c=n=>h.indexOf(n);
- if(c('exercise_title')<0||c('start_time')<0||c('reps')<0)throw Error('That isn\'t a Hevy workout export. In Hevy, choose Export Workouts, not measurements.');
+ if(c('exercise_title')<0||c('start_time')<0||c('reps')<0)throw Error('That isn\'t a Hevy workout export. In Hevy, choose Export Workouts or Export Measurements.');
  const wl=c('weight_lbs'),wk=c('weight_kg'),num=v=>v===''||v==null||isNaN(+v)?null:+v,by=new Map();
  for(const r of rows){const d=when(r[c('start_time')]);if(!d)continue;const id=+d+'|'+(r[c('title')]||'');let w=by.get(id);if(!w)by.set(id,w={id,title:r[c('title')]||'',start_time:d.toISOString(),end_time:(when(r[c('end_time')])||d).toISOString(),exercises:[]});
   const name=r[c('exercise_title')].trim(),ix=+r[c('set_index')]||0;let e=w.exercises.at(-1);if(!e||e.title!==name||ix<=e.ix)w.exercises.push(e={title:name,exercise_template_id:IDS[name.toLowerCase()]||'name:'+name.toLowerCase(),sets:[]});e.ix=ix;
@@ -300,6 +330,8 @@ async function sync(){if(busy)return;busy=1;$('refresh').disabled=$('connect').d
  try{const f=await api('workouts?page=1&pageSize=10'),N=Math.min(f.page_count||1,20),all=[...(f.workouts||[])];for(let p=2;p<=N;p++)all.push(...((await api(`workouts?page=${p}&pageSize=10`)).workouts||[]));
   if(!all.length)throw Error('Connected, but there are no workouts in Hevy yet.');
   keep(all.map(slim),'api');try{R=(await api('routines?page=1&pageSize=10')).routines||[]}catch{R=[]}
+  try{const f=await api('body_measurements?page=1&pageSize=10'),N=Math.min(f.page_count||1,20),b=[...(f.body_measurements||[])],cut=new Date(Date.now()-366*864e5).toISOString().slice(0,10);for(let p=2;p<=N&&b.at(-1)?.date>=cut;p++)b.push(...((await api(`body_measurements?page=${p}&pageSize=10`)).body_measurements||[]));
+   const n=b.filter(x=>x.weight_kg&&x.date).map(x=>({d:x.date.slice(0,10),kg:x.weight_kg,fat:x.fat_percent||null}));if(n.length){B=n;LS.set('body',B)}}catch{}
   $('cmsg').textContent='Synced.';show()}
  catch(e){$('cmsg').textContent=e.message;if(W.length){show();$('why').textContent+=' '+e.message}}
  finally{busy=0;$('refresh').disabled=$('connect').disabled=false;if(W.length)$('refresh').textContent=src==='api'?'Refresh':'Update log'}}
@@ -317,18 +349,18 @@ $('save').onclick=async()=>{const id=$('target').value,old=R.find(r=>r.id===id);
 $('copy').onclick=()=>navigator.clipboard.writeText(text()).then(()=>$('msg').textContent='Copied.',()=>$('msg').textContent='Copying was blocked in this view.');
 $('ai').onclick=()=>{const w=W.find(w=>w.id===$('pick').value)||W[0],r=review(w);
  const log=W.slice(0,20).map(w=>`${new Date(w.start_time).toDateString()}: `+w.exercises.map(e=>`${e.title} ${work(e).map(s=>s.duration_seconds?s.duration_seconds+'s':set(s)).join(', ')}`).join('; ')).join('\n');
- const t=`Act as a ${say('blunt, fair strength coach. No sugar coating and no hype','balanced, honest strength coach','warm, encouraging strength coach who is still honest about problems')}. Use only the numbers below. Tell me what was good, what was poor, and one thing to change next time. ${P.name?`My name is ${P.name}. `:''}${P.target&&P.lift?`My goal is a ${P.target} ${U()} ${liftName(P.lift)} for one rep${P.by?' by '+P.by:''}. `:''}${P.days?`I want to train ${P.days} days a week. `:''}${felt(w.start_time)?`I rated the selected workout: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}. `:''}\n\nToday: ${new Date().toDateString()}\n\nMY LOG (newest first, warmups removed)\n${log}\n\nWORKOUT TO REVIEW: ${new Date(w.start_time).toDateString()}\nWent well: ${r.good.join(' ')}\nTo fix: ${r.fix.join(' ')}\n\nPLAN FOR TODAY\n${text()}`;
+ const t=`Act as a ${say('blunt, fair strength coach. No sugar coating and no hype','balanced, honest strength coach','warm, encouraging strength coach who is still honest about problems')}. Use only the numbers below. Tell me what was good, what was poor, and one thing to change next time. ${P.name?`My name is ${P.name}. `:''}${P.target&&P.lift?`My goal is a ${P.target} ${U()} ${liftName(P.lift)} for one rep${P.by?' by '+P.by:''}. `:''}${P.days?`I want to train ${P.days} days a week. `:''}${felt(w.start_time)?`I rated the selected workout: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}. `:''}\n\nToday: ${new Date().toDateString()}\n\nMY LOG (newest first, warmups removed)\n${log}\n\nWORKOUT TO REVIEW: ${new Date(w.start_time).toDateString()}\nWent well: ${r.good.join(' ')}\nTo fix: ${r.fix.join(' ')}\n\nPLAN FOR TODAY\n${text()}${B.length?`\n\nBODY WEIGHT\n${$('bh').textContent}. ${[...$('bl').children].map(x=>x.textContent).join(' ')}`:''}`;
  navigator.clipboard.writeText(t).then(()=>$('ans').textContent='Copied. Paste it into Claude.',()=>$('ans').textContent='Copying was blocked.')};
 $('pick').onchange=feedback;
 $('import').onclick=()=>$('csv').click();$('refresh').onclick=()=>src==='api'?sync():$('csv').click();
-$('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const w=readCsv(await f.text()),ok=keep(w,'csv');$('cmsg').textContent=ok?`Added ${pl(w.length,'workout')}.`:'Loaded, but this device wouldn\'t save it. You\'ll need to add the file again next time.';show();scrollTo(0,0)}catch(x){$('cmsg').textContent=x.message;$('conn').scrollIntoView()}};
+$('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text();if(isBody(tx)){B=readBody(tx);LS.set('body',B);$('cmsg').textContent=`Added ${pl(B.length,'weigh-in')}.`+(W.length?'':' Now add your workouts file.');if(W.length){show();$('body').scrollIntoView()}return}const w=readCsv(tx),ok=keep(w,'csv');$('cmsg').textContent=ok?`Added ${pl(w.length,'workout')}.`:'Loaded, but this device wouldn\'t save it. You\'ll need to add the file again next time.';show();scrollTo(0,0)}catch(x){$('cmsg').textContent=x.message;$('conn').scrollIntoView()}};
 $('connect').onclick=()=>{const k=$('key').value.trim();if(!k){$('key').focus();return}LS.set('key',k);$('key').value='';sync()};
 $('unit').onchange=()=>{unit=$('unit').value;LS.set('unit',unit);if(W.length)show()};
-let sure=0;$('wipe').onclick=()=>{if(!sure){sure=1;$('wipe').textContent='Yes, remove it all';return}['log','key','me','felt'].forEach(LS.del);location.reload()};
+let sure=0;$('wipe').onclick=()=>{if(!sure){sure=1;$('wipe').textContent='Yes, remove it all';return}['log','key','me','felt','body'].forEach(LS.del);location.reload()};
 for(const i of ['goal','time','eq']){const v=LS.get(i);if(v&&[...$(i).options].some(o=>o.value===v))$(i).value=v}
 for(const i of ['feel','goal','time','eq'])$(i).onchange=()=>{if(i!=='feel')LS.set(i,$(i).value);draw()};
 unit=LS.get('unit')||'lbs';$('unit').value=unit;
-const sv=LS.get('log');if(sv?.W?.length){W=sv.W;src=sv.src;at=sv.at;show();if(src==='api'&&Date.now()-at>36e5)sync();else if(src==='api')api('routines?page=1&pageSize=10').then(r=>{R=r.routines||[];fill()},()=>{})}
+B=LS.get('body')||[];const sv=LS.get('log');if(sv?.W?.length){W=sv.W;src=sv.src;at=sv.at;show();if(src==='api'&&Date.now()-at>36e5)sync();else if(src==='api')api('routines?page=1&pageSize=10').then(r=>{R=r.routines||[];fill()},()=>{})}
 addEventListener('visibilitychange',()=>{if(!document.hidden&&W.length&&!busy){if(src==='api'&&Date.now()-at>36e5)sync();else show()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

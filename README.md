@@ -7,6 +7,7 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Feedback on each workout:** what went up, what went down, sets that were too light, muscles you've skipped
 - **Adjusts** for how you feel, your goal, your time and your equipment
 - **Personal:** your name, coaching style, weekly target, a goal lift, how much of each muscle group you want, how each workout felt, and exercises you never want to see
+- **Weight and strength:** charts the body weight you keep in Hevy and compares it with whether your lifts are going up
 - **Copy for Claude:** copies your log and plan so you can paste them into a Claude chat for a deeper review
 
 Your log stays on your phone. There is no server, account or tracking. Spotter isn't made by Hevy, and it isn't medical advice.
@@ -33,6 +34,8 @@ Your log stays on your phone. There is no server, account or tracking. Spotter i
 | Save plans into Hevy | No, use **Copy as text** | Yes |
 
 **Hevy file:** in Hevy, go to Profile > Settings > Export & Import Data > Export Data > Export Workouts. Save the file, then tap **Choose Hevy file** in Spotter.
+
+For your weight trend, add your **Export Measurements** file the same way. Live sync brings it in by itself. Hevy can read your body weight from Apple Health if you allow it.
 
 **Live sync:** create a key at [hevy.com/settings?developer](https://hevy.com/settings?developer) and paste it into Spotter. Never put your key in this repo: the repo is public.
 
