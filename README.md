@@ -6,7 +6,8 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Or let it pick:** it finds the pattern in your recent workouts (a muscle split, push/pull, full body, or named routines like A, B, C, D) and gives you what comes next
 - **Workout history:** tap any workout you've logged to open feedback on the whole workout, each exercise and each set
 - **Muscle balance:** shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
-- **Learns your habits:** favors the exercises you do most lately, remembers your swaps, and picks up exercises outside its own list once you've done them twice
+- **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
+- **Swap anything:** tap Swap to search every exercise for that muscle, filter by equipment, or add your own. Live sync brings in Hevy's full library and your custom exercises
 - **Lift progress:** a chart for every lift, plus an alert next to any exercise that has stalled or is slipping, with a way to fix it
 - **Recommendations for next time:** a specific target for each exercise, like two more reps or five more pounds, and whether you hit it
 - **Adjusts** for how you feel, your goal, your time and your equipment (tap **Change** above the workout)
