@@ -5,6 +5,7 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Today's workout:** picks the muscle groups you've gone longest without training, then suggests exercises, sets, reps and weights from your own history
 - **Feedback on each workout:** what went up, what went down, sets that were too light, muscles you've skipped
 - **Adjusts** for how you feel, your goal, your time and your equipment
+- **Personal:** your name, coaching style, weekly target and a goal lift, plus how each workout felt and exercises you never want to see
 - **Copy for Claude:** copies your log and plan so you can paste them into a Claude chat for a deeper review
 
 Your log stays on your phone. There is no server, account or tracking. Spotter isn't made by Hevy, and it isn't medical advice.
