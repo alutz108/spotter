@@ -1,0 +1,51 @@
+# Spotter
+
+A daily workout coach that works alongside [Hevy](https://hevy.com). Keep logging your workouts in Hevy. Spotter reads your log, tells you what went well and what to fix, and plans your next workout.
+
+- **Today's workout:** picks the muscle groups you've gone longest without training, then suggests exercises, sets, reps and weights from your own history
+- **Feedback on each workout:** what went up, what went down, sets that were too light, muscles you've skipped
+- **Adjusts** for how you feel, your goal, your time and your equipment
+- **Copy for Claude:** copies your log and plan so you can paste them into a Claude chat for a deeper review
+
+Your log stays on your phone. There is no server, account or tracking. Spotter isn't made by Hevy, and it isn't medical advice.
+
+## Turn on the website (once)
+
+1. Open this repo on github.com and go to **Settings > Pages**.
+2. Under **Source**, choose **Deploy from a branch**.
+3. Choose **main** and **/ (root)**, then tap **Save**.
+4. After a minute or two, the app is at `https://alutz108.github.io/spotter/`.
+
+## Put it on your iPhone
+
+1. Open the link in Safari.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Open Spotter from the home screen **before** adding your log. The home screen app and Safari keep separate data.
+
+## Add your Hevy log
+
+| | Hevy file | Live sync |
+|---|---|---|
+| Hevy plan | Free or Pro | Pro only |
+| Updating | Export and import again after you train | Automatic when you open the app |
+| Save plans into Hevy | No, use **Copy as text** | Yes |
+
+**Hevy file:** in Hevy, go to Profile > Settings > Export & Import Data > Export Data > Export Workouts. Save the file, then tap **Choose Hevy file** in Spotter.
+
+**Live sync:** create a key at [hevy.com/settings?developer](https://hevy.com/settings?developer) and paste it into Spotter. Never put your key in this repo: the repo is public.
+
+Live sync has only been tested against a simulated Hevy server. If it says it couldn't reach Hevy while you're online, Hevy may not accept calls from web pages. The file import still works.
+
+## How it decides
+
+- **Muscle groups:** the least recently trained of legs, chest, back and shoulders comes first. Anything trained today or yesterday is skipped.
+- **Weights:** estimated from your best recent sets. If you hit the top of the rep range, the weight goes up. After more than 21 days away from an exercise, it drops the weight and does two sets.
+- **Up or down:** compares your best set with the last time you did that exercise, using estimated one-rep max. Up is more than 2.5% better; down is more than 5% worse.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `index.html` | The whole app. No build step. The exercise list is `CAT`, and rep ranges are in `GOAL`. |
+| `manifest.json`, icons | Home screen install |
+| `sw.js` | Opens the app with no signal |
