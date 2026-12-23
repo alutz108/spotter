@@ -122,7 +122,7 @@ BackBi:{n:'Back/Bi',ex:[['Back','Pull down'],['Back','Row'],['Arms','Biceps'],['
 Full:{n:'Full body',c:[4,6,8],ex:[['Legs','Quads'],['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Legs','Hamstrings'],['Core','Abs'],['Arms','Biceps'],['Arms','Triceps']]},
 Upper:{n:'Full body (no legs)',c:[4,6,8],ex:[['Chest','Press'],['Back','Row'],['Shoulders','Press'],['Back','Pull down'],['Arms','Biceps'],['Arms','Triceps'],['Chest','Fly'],['Core','Abs']]},
 Core:{hide:1,ex:of('Core','Abs','More abs','Hold','Abs','More abs')}};
-let type=null,W=[],R=[],unit='lbs',src=null,at=0,plan=[],swaps={},touched=0,busy=0,armed=0;
+let type=null,auto=null,W=[],R=[],unit='lbs',src=null,at=0,plan=[],swaps={},touched=0,busy=0,armed=0;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('spotter-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spotter-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('spotter-'+k)}catch{}}};
 // ---- About the person: goal, style, avoided exercises, and how each workout felt ----
 let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',avoid:[],mix:{},...(LS.get('me')||{})},F=LS.get('felt')||{};
@@ -141,9 +141,35 @@ const last=m=>{const w=W.find(w=>w.exercises.some(e=>muscle(e.title)===m&&work(e
 const sets=(m,n,ref=Date.now())=>W.filter(w=>{const x=day(ref)-day(w.start_time);return x>=0&&x<n}).flatMap(w=>w.exercises).filter(e=>muscle(e.title)===m).reduce((n,e)=>n+work(e).length,0);
 const round=v=>{const st=unit==='lbs'?(v<30?2.5:5):(v<14?1:2.5);return Math.max(st,Math.floor(v/st+.01)*st)};
 const since=n=>n===999?'not in log':n===0?'today':n===1?'yesterday':n+' days ago';
-function pickFocus(){
- const maj=G.filter(m=>P.mix[m]!=='skip'&&(P.mix[m]==='more'||G.indexOf(m)<4)).map(m=>({m,d:last(m),x:(P.lift&&muscle(liftName(P.lift))===m?3:0)+(P.mix[m]==='more'?3:0)})).filter(x=>x.d>=2).sort((a,b)=>b.d+b.x-a.d-a.x||G.indexOf(a.m)-G.indexOf(b.m));
- const a=maj.find(x=>P.mix[x.m]!=='little')?.m||maj[0]?.m||'Core',b=maj.find(x=>x.m!==a)?.m;return [a,b]}
+// ---- "Pick for me": find the pattern in recent workouts, then what comes next in it ----
+const DAYS=['Chest','Back','Shoulders','Arms','Legs'],label=t=>TYPES[t].n||t;
+function kind(w){const c={L:0,C:0,B:0,S:0,bi:0,tri:0};w.exercises.forEach(e=>{const m=muscle(e.title),n=work(e).length;if(m==='Arms')c[/tricep|pushdown|skull|dip/i.test(e.title)?'tri':'bi']+=n;else if(DAYS.includes(m))c[m[0]]+=n});
+ const t=c.L+c.C+c.B+c.S+c.bi+c.tri;if(!t)return null;const one=[['Legs',c.L],['Chest',c.C],['Back',c.B],['Shoulders',c.S],['Arms',c.bi+c.tri]].find(x=>x[1]/t>=.7);
+ return one?one[0]:c.C&&(c.C+c.S+c.tri)/t>=.85?'Push':c.B&&(c.B+c.bi)/t>=.85?'BackBi':c.L?'Full':'Upper'}
+const generic=t=>!t||/^spotter:|workout\b/i.test(t);
+function pickNext(){
+ const mix=m=>P.mix[m]||'',own=m=>!['skip','little'].includes(mix(m)),bonus=m=>(P.lift&&muscle(liftName(P.lift))===m?3:0)+(mix(m)==='more'?3:0),gap=ago(W[0].start_time),end=W.findIndex((w,i)=>W[i+1]&&day(w.start_time)-day(W[i+1].start_time)>21);
+ const block=gap>21?[]:W.slice(0,end<0?W.length:end+1),ks=block.map(w=>({w,k:kind(w)})).filter(x=>x.k),R6=ks.slice(0,6);
+ if(R6.some(x=>x.k==='Push'))ks.forEach(x=>{if(x.k==='BackBi')x.k='Pull'});
+ const when=w=>{const n=ago(w.start_time);return n===0?'today':n===1?'yesterday':n<7?new Date(w.start_time).toLocaleDateString(undefined,{weekday:'long'}):ds(w.start_time)};
+ const trail=(f)=>R6.slice(0,4).reverse().map(x=>`${f(x)} ${when(x.w)}`).join(', ');
+ const full=mix('Legs')==='skip'?'Upper':'Full';
+ if(!R6.length)return {t:full,why:`${gap} days since your last workout, so this covers everything once to get you going again.`};
+ // Named routines the person repeats, such as A, B, C, D
+ const names=W.filter(w=>!generic(w.title)),cnt={};names.forEach(w=>cnt[w.title]=(cnt[w.title]||0)+1);const rot=Object.keys(cnt).filter(t=>cnt[t]>1),lastT=block[0].title;
+ if(rot.length>1&&rot.includes(lastT)){const nx={};names.forEach((w,i)=>{const p=names[i+1];if(p&&p.title===lastT&&w.title!==lastT&&rot.includes(w.title))nx[w.title]=(nx[w.title]||0)+1});
+  const seen=t=>ago(names.find(w=>w.title===t).start_time),t=Object.keys(nx).sort((a,b)=>nx[b]-nx[a]||seen(b)-seen(a))[0]||rot.filter(t=>t!==lastT).sort((a,b)=>seen(b)-seen(a))[0];
+  return {name:t,from:names.find(w=>w.title===t),why:`You're rotating ${list(rot.slice(0,6).sort())}. Last was ${lastT}, ${when(block[0])}, so ${t} is next.`}}
+ const g=k=>['Push','Pull'].includes(k)?'ppl':['Full','Upper'].includes(k)?'full':'split',n={ppl:0,full:0,split:0};R6.forEach((x,i)=>n[g(x.k)]+=i?1:1.5);const style=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+ if(style==='full'){const t=mix('Legs')==='skip'?'Upper':R6.find(x=>g(x.k)==='full').k;return {t,why:`You've been doing full body days: ${trail(x=>label(x.k).toLowerCase())}.`}}
+ if(style==='ppl'){const c=['Push','Pull',...(own('Legs')?['Legs']:[])],at=t=>{const i=ks.findIndex(x=>x.k===t);return i<0?99:i},t=c.sort((a,b)=>at(b)-at(a))[0];return {t,why:`You're on a push/pull run: ${trail(x=>label(x.k).toLowerCase())}. ${label(t)} comes next.`}}
+ const bb=R6.some(x=>x.k==='BackBi')&&!R6.some(x=>x.k==='Back'),cand=DAYS.filter(own).map(m=>({m,d:last(m)})),fresh=cand.filter(x=>x.d>=2),pool=(fresh.length?fresh:cand).sort((a,b)=>b.d+bonus(b.m)-a.d-bonus(a.m)||DAYS.indexOf(a.m)-DAYS.indexOf(b.m));
+ if(!pool.length)return {t:full,why:'Your muscle settings rule out most workouts. You can change them under Personalize Spotter.'};
+ let m=pool[0].m,learned='';
+ if(pool[0].d<=10){const all=W.map(w=>({w,k:kind(w)})).filter(x=>x.k).map(x=>({...x,k:x.k==='BackBi'?'Back':x.k})),k0=all[0].k,nx={};let tot=0;for(let i=1;i+1<all.length;i++)if(all[i+1].k===k0&&all[i].k!==k0&&day(all[i].w.start_time)-day(all[i+1].w.start_time)<8){nx[all[i].k]=(nx[all[i].k]||0)+1;tot++}
+  const y=Object.keys(nx).sort((a,b)=>nx[b]-nx[a])[0];if(y&&nx[y]>1&&nx[y]/tot>=.5&&pool.some(x=>x.m===y)){m=y;learned=` You usually follow ${k0.toLowerCase()} with it.`}}
+ const lil=['Legs','Chest','Back','Shoulders'].find(x=>mix(x)==='little'&&last(x)>=4);
+ return {t:m==='Back'&&bb?'BackBi':m,lil,why:`Your recent run: ${trail(x=>label(x.k).toLowerCase())}. ${m} ${m.endsWith('s')?'are':'is'} next, ${last(m)===999?'and not in your log yet':'last trained '+since(last(m))}.${learned}`}}
 function rx(id,kind,feel,core){
  const [lo,hi,rest]=core?[12,20,60]:GOAL[$('goal').value],h=hist(id),d=h[0]?ago(h[0].d):null,o={rest,lo,hi,sets:feel==='tired'||d===null||d>21?2:3,w:null};
  if(kind==='t'){const m=h[0]?Math.max(...h[0].s.map(s=>s.duration_seconds||0)):0;o.sec=m?m+5:30;o.why=m?`Last time ${m} seconds.`:'New for you. Stop when your hips sag.';return o}
@@ -161,35 +187,34 @@ function rx(id,kind,feel,core){
  if(feel==='tired'){o.w=round(o.w*.9);o.why+=' Cut 10% for today.'}
  o.w=Math.round(o.w*2)/2;return o}
 function choose(t){type=t;touched=0;$('msg').textContent='';swaps={};LS.set('type',t?{t,d:day(Date.now())}:null);draw();$('ph').scrollIntoView({block:'start'})}
-function buildType(){
- const T=TYPES[type],free=$('eq').value==='free',feel=$('feel').value,used=new Set(),n=(T.c||[4,5,6])[{30:0,45:1,60:2}[$('time').value]],whole=!!T.c;plan=[];
+function buildType(key0){
+ const T=TYPES[key0],free=$('eq').value==='free',feel=$('feel').value,used=new Set(),n=(T.c||[4,5,6])[{30:0,45:1,60:2}[$('time').value]],whole=!!T.c;plan=[];
  const g=Object.entries(CAT).flatMap(([m,l])=>l.filter(x=>x[1]===P.lift).map(x=>m+x[0]))[0];let legs=0;
  const ex=T.ex.filter(([m])=>!whole||P.mix[m]!=='skip'&&(m!=='Legs'||P.mix.Legs!=='little'||!legs++)),gi=ex.findIndex(([m,q])=>m+q===g);if(gi>0)ex.unshift(ex.splice(gi,1)[0]);
  const rank=x=>{const h=hist(x[1])[0];return h?ago(h.d):500};
  ex.forEach(([m,slot],i)=>{if(plan.length>=n)return;const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])&&!used.has(x[1]));let o=ok.filter(x=>x[0]===slot);if(!o.length)o=ok;if(!o.length)return;
-  o.sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||rank(x)-rank(y));const key=type+i,x=o[(swaps[key]||0)%o.length];used.add(x[1]);const q=rx(x[1],x[4],feel,m==='Core');
+  o.sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||rank(x)-rank(y));const key=key0+i,x=o[(swaps[key]||0)%o.length];used.add(x[1]);const q=rx(x[1],x[4],feel,m==='Core');
   if(feel==='fresh'&&q.sets===3&&plan.length<2)q.sets=4;plan.push({key,n:o.length,id:x[1],name:x[2],m,...q})});
- return [T.ex[0][0]]}
-function build(){
- if(type)return buildType();
- const [a,b]=pickFocus(),feel=$('feel').value,free=$('eq').value==='free',n={30:[2,1,1],45:[3,2,1],60:[4,3,1]}[$('time').value],used=new Set(),lil=P.mix[b]==='little';if(lil){n[0]+=n[1]-1;n[1]=1}if(P.mix.Core==='skip')n[2]=0;plan=[];
- [[a,n[0]],[b,n[1]],[a==='Core'?null:'Core',n[2]]].forEach(([m,c])=>{if(!m)return;
-  const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])),gs=ok.find(x=>x[1]===P.lift)?.[0];let sl=[...new Set(ok.map(x=>x[0]))].sort((x,y)=>(y===gs)-(x===gs));if(lil&&m===b&&!gs){const old=q=>Math.min(...ok.filter(x=>x[0]===q).map(x=>{const h=hist(x[1])[0];return h?ago(h.d):500}));sl=sl.slice(0,2).sort((x,y)=>old(y)-old(x))}sl.slice(0,c).forEach(slot=>{
-   const rank=x=>{const h=hist(x[1])[0];return h?ago(h.d):500},o=ok.filter(x=>x[0]===slot&&!used.has(x[1])).sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||rank(x)-rank(y));if(!o.length)return;
-   const key=m+slot,x=o[(swaps[key]||0)%o.length];used.add(x[1]);const r=rx(x[1],x[4],feel,m==='Core');
-   if(feel==='fresh'&&r.sets===3&&plan.length<2)r.sets=4;plan.push({key,n:o.length,id:x[1],name:x[2],...r})})});
- return [a,b]}
+ if(!type&&auto?.lil&&plan.length)extra(auto.lil);
+ if(!type&&!whole&&n>4&&P.mix.Core!=='skip'&&last('Core')>=3)extra('Core');}
+// Trades the last exercise for one from another muscle group: the one done longest ago
+function extra(m){const free=$('eq').value==='free',done=x=>{const h=hist(x[1])[0];return h?ago(h.d):0},key='extra'+m,o=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])).sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||done(y)-done(x));if(!o.length)return;
+ const x=o[(swaps[key]||0)%o.length],at=plan.findLastIndex(p=>!p.key.startsWith('extra'));plan.splice(at,1);plan.push({key,n:o.length,id:x[1],name:x[2],m,...rx(x[1],x[4],$('feel').value,m==='Core')})}
+function buildNamed(w){const feel=$('feel').value,n={30:4,45:5,60:8}[$('time').value],all=Object.entries(CAT).flatMap(([m,l])=>l.map(x=>[m,...x])),used=new Set(w.exercises.map(e=>e.exercise_template_id)),free=$('eq').value==='free';plan=[];
+ w.exercises.filter(e=>work(e).length&&!P.avoid.includes(e.exercise_template_id)).slice(0,n).forEach((e,i)=>{const m=muscle(e.title),s=work(e),c=all.find(x=>x[2]===e.exercise_template_id),alt=all.filter(x=>x[0]===m&&(!c||x[1]===c[1])&&!used.has(x[2])&&!P.avoid.includes(x[2])&&(!free||x[4]==='F')).map(x=>[x[2],x[3],x[5]]);
+  const o=[[e.exercise_template_id,e.title,s.some(q=>q.weight_kg)?undefined:s.some(q=>q.reps)?'r':'t'],...alt],key='named'+i,x=o[(swaps[key]||0)%o.length];used.add(x[0]);plan.push({key,n:o.length,id:x[0],name:x[1],m,...rx(x[0],x[2],feel,m==='Core')})})}
+function build(){auto=type?null:pickNext();if(auto?.name)buildNamed(auto.from);else buildType(type||auto.t)}
 const dose=p=>p.sec?`${p.sets} × ${p.sec} seconds`:`${p.sets} × ${p.lo}–${p.hi} reps`+(p.w?` at ${p.w} ${U()}`:'');
 function add(p,tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;p.append(e);return e}
-function title(){if(type)return TYPES[type].n||type;const [a,b]=pickFocus();return b?`${a} ${P.mix[b]==='little'?'with a little':'and'} ${b.toLowerCase()}`:a}
+function title(){if(type)return label(type);if(auto?.name)return auto.name.length<3?'Workout '+auto.name:auto.name;return auto?label(auto.t)+(auto.lil?' with a little '+auto.lil.toLowerCase():''):''}
 function draw(){
- const [a,b]=build(),done=W.length&&ago(W[0].start_time)===0,run=[1,2,3].every(n=>W.some(w=>ago(w.start_time)===n));
- $('head').textContent=(done?'Next up: ':'')+(done?title().toLowerCase():title())+(done?'':' today');
- const ms=type?[...new Set(plan.map(p=>p.m))]:[a],stale=ms.filter(m=>last(m)>21&&last(m)<999),recent=ms.filter(m=>m!=='Core'&&last(m)<2),intro=done?'You already trained today. ':run?'You trained the last three days, so a rest day is a good call. If you do go: ':'';
- $('why').textContent=intro+(type?(recent.length?`Heads up: you trained ${list(recent.map(m=>m.toLowerCase()))} ${since(Math.min(...recent.map(last)))}. Two days between sessions is better.`:`Your pick. Last trained: ${ms.map(m=>m.toLowerCase()+' '+since(last(m))).join(', ')}.`):`${a}: last trained ${since(last(a))}.`+(b?` ${b}: ${since(last(b))}.`:''));
+ build();const done=W.length&&ago(W[0].start_time)===0,run=[1,2,3].every(n=>W.some(w=>ago(w.start_time)===n));
+ $('head').textContent=(done?'Next up: ':'')+title()+(done?'':' today');
+ const ms=[...new Set(plan.map(p=>p.m))],stale=ms.filter(m=>last(m)>21&&last(m)<999),recent=ms.filter(m=>m!=='Core'&&last(m)<2),intro=done?'You already trained today. ':run?'You trained the last three days, so a rest day is a good call. If you do go: ':'';
+ $('why').textContent=intro+(type?(recent.length?`Heads up: you trained ${list(recent.map(m=>m.toLowerCase()))} ${since(Math.min(...recent.map(last)))}. Two days between sessions is better.`:`Your pick. Last trained: ${ms.map(m=>m.toLowerCase()+' '+since(last(m))).join(', ')}.`):auto.why);
  $('ph').textContent=type?title()+' workout':'Suggested workout';
  const ty=$('types');ty.replaceChildren();[[null,'Pick for me'],...Object.entries(TYPES).filter(([,v])=>!v.hide).map(([k,v])=>[k,v.n||k])].forEach(([k,n])=>{const x=add(ty,'button',n);x.setAttribute('aria-pressed',type===k);x.onclick=()=>choose(k)});
- const bar=$('bar');bar.replaceChildren();G.forEach((m,i)=>{const n=sets(m,14),x=add(bar,'button');x.setAttribute('aria-pressed',type?ms.includes(m):m===a);x.onclick=()=>choose(m);
+ const bar=$('bar');bar.replaceChildren();G.forEach((m,i)=>{const n=sets(m,14),x=add(bar,'button');x.setAttribute('aria-pressed',ms.includes(m));x.onclick=()=>choose(m);
   const p=add(x,'div',null,'pl'),t=add(p,'i',n);t.style.cssText=`height:${44+Math.min(n,20)*5.6}px;`+(n?`background:${COL[i]};color:${m==='Chest'||m==='Shoulders'?'#171414':'#fff'}`:'border:2px dashed #fff;background:#a01218;box-shadow:none');
   add(x,'strong',m);const q=last(m);add(x,'small',q===999?'none':q===0?'today':q+'d ago')});
  $('cap').hidden=false;
@@ -197,7 +222,7 @@ function draw(){
  const ol=$('plan');ol.replaceChildren();plan.forEach(p=>{const li=add(ol,'li'),l=add(li,'div');add(l,'h3',p.name);add(l,'div',dose(p),'rx');add(l,'p',p.why);if(p.id===P.lift)add(l,'p','Works toward your goal.').style.fontWeight=600;const ac=add(li,'div',null,'acts');
   const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
   if(p.n>1){const s=document.createElement('button');s.textContent='Swap';ac.prepend(s);s.setAttribute('aria-label','Swap '+p.name);s.onclick=()=>{swaps[p.key]=(swaps[p.key]||0)+1;draw()}}});
- if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t)||(!type&&R.find(r=>r.title.startsWith('Spotter: ')&&!Object.entries(TYPES).some(([k,v])=>r.title==='Spotter: '+(v.n||k)))))?.id||''}
+ if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t))?.id||''}
  disarm();person()}
 function person(){
  const h=new Date().getHours(),li=(t)=>add($('prog'),'li',t),now=Date.now();$('prog').replaceChildren();
