@@ -8,6 +8,8 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
 - **Swap anything:** tap Swap to search every exercise for that muscle, filter by equipment, or add your own. Live sync brings in Hevy's full library and your custom exercises
+- **4-week program:** the same lifts each week with rising effort, an easy fourth week, then a review that swaps out lifts that didn't move
+- **Trainer's note:** the likely reason behind each workout's numbers and the one change to make
 - **Monday meeting:** a review of last week plus targets for this one, tracked as you train
 - **Lift progress:** a chart for every lift, plus an alert next to any exercise that has stalled or is slipping, with a way to fix it
 - **Recommendations for next time:** a specific target for each exercise, like two more reps or five more pounds, and whether you hit it
