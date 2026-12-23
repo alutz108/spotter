@@ -52,6 +52,7 @@ a{color:inherit}#key{flex:1 1 180px}#conn select{margin-left:6px}#cmsg{font-weig
 #msg{font-weight:500}#hi{font-weight:600;margin:0 0 4px}#mine{font-weight:500}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:14px 0}.form label{font-size:15px;color:var(--mute)}.form input,.form select{display:block;width:100%;margin-top:3px}
 summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{padding:10px 0;border-bottom:1px solid var(--line)}.meter{height:14px;border-radius:7px;background:var(--line);margin:8px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}
 #bh{margin:14px 0 6px}#bw{display:block;width:100%}#bw text{fill:var(--mute);font:14px Barlow,sans-serif}#bl li{padding:10px 0;border-bottom:1px solid var(--line)}
+.rec{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:12px}.rec b,.rec span{display:block}.rec p{margin:4px 0 0}.rec .hit{color:var(--good);font-weight:600}#rec{margin-top:24px}#rec p:first-of-type{font-size:19px;line-height:1.35}
 .sub{margin-top:26px}.ex{padding:16px 0;border-bottom:1px solid var(--line)}.ex h3{font-size:21px}.ex p{margin:4px 0}.ex .st{font-weight:600}.up .st{color:var(--good)}.down .st{color:var(--bad)}
 .ex ol{margin:8px 0}.ex li{display:grid;grid-template-columns:66px 104px minmax(0,1fr);gap:8px;padding:6px 0;font-size:15px;align-items:baseline}.ex li b{font-variant-numeric:tabular-nums}.ex li span{color:var(--mute)}.ex li:nth-child(odd){background:var(--soft)}.ex li>:first-child{padding-left:8px}
 #hl li{border-bottom:1px solid var(--line)}#hl button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:12px 0}#hl strong,#hl span{display:block}#hl span{color:var(--mute);font-size:15px}
@@ -93,6 +94,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <h3 id="verdict" style="margin-top:18px"></h3><p id="sum"></p>
  <div class="row rate"><span>How did it feel?</span><button data-r="easy">Too easy</button><button data-r="right">About right</button><button data-r="hard">Too hard</button></div>
  <div class="cols"><div class="g"><h3>What went well</h3><ul id="good"></ul></div><div class="b"><h3>What to fix</h3><ul id="fix"></ul></div></div>
+ <div id="rec" class="rec"></div>
  <h3 class="sub">Exercise by exercise</h3><div id="exs"></div><p><button id="tohist">Back to workout history</button></p></section>
 <section class="band fb" id="history"><div class="row"><h2>Workout history</h2><select id="hf" aria-label="Filter by workout type"></select></div><ul id="hl"></ul><button id="hmore">Show more</button></section>
 <section class="band coach"><h2>Ask Claude about it</h2><p>Copies your recent log, this workout's feedback and today's plan, ready to paste into a Claude chat.</p>
@@ -178,6 +180,21 @@ function pickNext(){
   const y=Object.keys(nx).sort((a,b)=>nx[b]-nx[a])[0];if(y&&nx[y]>1&&nx[y]/tot>=.5&&pool.some(x=>x.m===y)){m=y;learned=` You usually follow ${k0.toLowerCase()} with it.`}}
  const lil=['Legs','Chest','Back','Shoulders'].find(x=>mix(x)==='little'&&last(x)>=4);
  return {t:m==='Back'&&bb?'BackBi':m,lil,why:`Your recent run: ${trail(x=>label(x.k).toLowerCase())}. ${m} ${m.endsWith('s')?'are':'is'} next, ${last(m)===999?'and not in your log yet':'last trained '+since(last(m))}.${learned}`}}
+// ---- Recommendation for next time: one clear target from the last heaviest set ----
+const stepOf=w=>unit==='lbs'?(w<30?2.5:5):(w<14?1:2.5);
+function aim(sets,core,fl,id){const [lo,hi]=core?[12,20]:GOAL[$('goal').value],n1=x=>pl(x,'more rep');
+ if(!sets.some(x=>x.weight_kg)){const sec=!sets.some(x=>x.reps),v=Math.max(...sets.map(x=>(sec?x.duration_seconds:x.reps)||0)),to=v+(sec?5:2);
+  return {w:0,sec,reps:to,txt:sec?say(`Hold it for ${to} seconds. That's 5 more.`,`Try holding it for ${to} seconds, 5 more than this time.`,`You've got more in you. Try for ${to} seconds!`):say(`Get ${to}. That's 2 more.`,`Try for ${to} reps, 2 more than this time.`,`So close to the next level. Try for ${to}!`)}}
+ const t=top(sets),tw=lb(t.weight_kg),R=t.reps,st=stepOf(tw),cap=e1(best(sets))/k2(),u=' '+U();let w=tw,reps,txt;
+ if(fl==='hard'){w=round(tw*.95);reps=Math.max(lo,Math.min(R,hi));txt=say(`Drop to ${w}${u} and get ${reps} clean reps. Then go back up.`,`Try ${w}${u} for ${reps} clean reps, then build back up.`,`That one was tough, and you finished it. Try ${w}${u} for ${reps} smooth reps.`)}
+ else if(R>=hi){w=Math.max(tw+st,Math.min(round(cap/(1+(hi+1)/30)),round(tw*1.15)));reps=lo;txt=say(`You've outgrown ${tw}${u}. Put on ${w} and get at least ${lo}.`,`You're ready for more than ${tw}${u}. Try ${w} for at least ${lo} reps.`,`You own ${tw}${u} now! Go for ${w} and see if you can get ${lo}.`)}
+ else if(fl==='easy'){w=tw+st;reps=Math.max(lo,Math.min(R,hi));txt=say(`You said it was easy, so prove it. ${w}${u} for ${reps}.`,`That felt easy, so try ${w}${u} for ${reps}.`,`You made that look easy! Try ${w}${u} for ${reps}.`)}
+ else if(R>=lo){reps=Math.min(R+2,hi);const n=reps-R;txt=say(`Get ${tw}${u} for ${reps}. That's only ${n1(n)}.`,`Try ${tw}${u} for ${reps}, ${n1(n)} than this time.`,`You're right there! Try to get ${tw}${u} ${pl(n,'more time')}, for ${reps}.`)+` Feeling strong? Go for ${tw+st} × ${Math.max(lo,R-2)}.`}
+ else if(R>=lo-3){reps=lo;txt=say(`Stay at ${tw}${u} until you get ${lo}. You're ${pl(lo-R,'rep')} short.`,`Keep ${tw}${u} and work up to ${lo}, just ${n1(lo-R)}.`,`${tw}${u} is a big weight, and you're only ${pl(lo-R,'rep')} from ${lo}. Go get it!`)}
+ else{w=Math.min(tw-st,round(cap/(1+(hi+1)/30)));reps=lo;txt=say(`${tw}${u} is too heavy for your goal right now. Take ${w} and get ${lo} or more.`,`Try ${w}${u} for ${lo} or more, then work back to ${tw}.`,`Strong set! Now build a base with ${w}${u} for ${lo} or more.`)}
+ if(id&&id===P.lift&&+P.target&&w>=tw){const e=Math.round(w*(1+Math.min(reps,15)/30));txt+=e>=+P.target?` That would put your estimated max around ${e}, ${e>P.target*1.02?'past':'at'} your ${P.target} goal.`:` That would put your estimated max around ${e}, on the way to ${P.target}.`}
+ return {w,reps,txt}}
+const madeIt=(a,ss)=>ss.some(x=>a.sec?x.duration_seconds>=a.reps:a.w?lb(x.weight_kg||0)>=a.w-.3&&x.reps>=a.reps:x.reps>=a.reps);
 function rx(id,kind,feel,core){
  const [lo,hi,rest]=core?[12,20,60]:GOAL[$('goal').value],h=hist(id),d=h[0]?ago(h[0].d):null,o={rest,lo,hi,sets:feel==='tired'||d===null||d>21?2:3,w:null};
  if(kind==='t'){const m=h[0]?Math.max(...h[0].s.map(s=>s.duration_seconds||0)):0;o.sec=m?m+5:30;o.why=m?`Last time ${m} seconds.`:'New for you. Stop when your hips sag.';return o}
@@ -189,8 +206,9 @@ function rx(id,kind,feel,core){
  else{const st=tw<30?(unit==='lbs'?2.5:1):(unit==='lbs'?5:2.5);
   if(t.reps>=hi){o.w=Math.max(tw+st,Math.min(round(cap/(1+(hi+1)/30)),round(tw*1.15)));o.why=`${prev} You earned more weight.`}
   else if(t.reps>=lo){o.w=tw;o.why=`${prev} Same weight, beat ${t.reps} reps.`}
-  else{o.w=Math.min(tw,round(cap/(1+(hi+1)/30)));o.why=`${prev} Lighter, for cleaner reps.`}}
- const fl=d<=21&&felt(h[0].d);if(fl==='hard'&&o.w>=tw){o.w=round(tw*.95);o.why=`${prev} You said that workout was too hard, so this backs off.`}
+  else if(t.reps>=lo-3){o.w=tw;o.why=`${prev} Same weight, build to ${lo} reps.`}
+  else{o.w=Math.min(tw-st,round(cap/(1+(hi+1)/30)));o.why=`${prev} Lighter, for cleaner reps.`}}
+ if(d<=21&&feel!=='tired')o.push=aim(h[0].s,core,felt(h[0].d),id);const fl=d<=21&&felt(h[0].d);if(fl==='hard'&&o.w>=tw){o.w=round(tw*.95);o.why=`${prev} You said that workout was too hard, so this backs off.`}
  else if(fl==='easy'){o.w=Math.max(o.w,tw)+(tw<30?(unit==='lbs'?2.5:1):(unit==='lbs'?5:2.5));o.why=`${prev} You said that workout was too easy, so this goes up.`}
  if(feel==='tired'){o.w=round(o.w*.9);o.why+=' Cut 10% for today.'}
  o.w=Math.round(o.w*2)/2;return o}
@@ -227,7 +245,7 @@ function draw(){
   add(x,'strong',m);const q=last(m);add(x,'small',q===999?'none':q===0?'today':q+'d ago')});
  $('cap').hidden=false;
  $('lead').textContent=stale.length?`First ${list(stale.map(m=>m.toLowerCase()))} work in ${Math.min(...stale.map(last))} days: two sets each and lighter weights on anything you've been away from. Expect some soreness.`:'Rest until your breathing settles, and keep one or two reps in reserve on each set.';
- const ol=$('plan');ol.replaceChildren();plan.forEach(p=>{const li=add(ol,'li'),l=add(li,'div');add(l,'h3',p.name);add(l,'div',dose(p),'rx');add(l,'p',p.why);if(p.id===P.lift)add(l,'p','Works toward your goal.').style.fontWeight=600;const ac=add(li,'div',null,'acts');
+ const ol=$('plan');ol.replaceChildren();plan.forEach(p=>{const li=add(ol,'li'),l=add(li,'div');add(l,'h3',p.name);add(l,'div',dose(p),'rx');add(l,'p',p.why);if(p.push)add(l,'p','Challenge: '+p.push.txt).style.color='var(--ink)';if(p.id===P.lift)add(l,'p','Works toward your goal.').style.fontWeight=600;const ac=add(li,'div',null,'acts');
   const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
   if(p.n>1){const s=document.createElement('button');s.textContent='Swap';ac.prepend(s);s.setAttribute('aria-label','Swap '+p.name);s.onclick=()=>{swaps[p.key]=(swaps[p.key]||0)+1;draw()}}});
  if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t))?.id||''}
@@ -284,7 +302,7 @@ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const w=W.find(w
 function review(w){
  const t=+new Date(w.start_time),good=[],fix=[],ex=[],ups=[],downs=[],light=[];let up=0,down=0,n=0;const by={};
  w.exercises.forEach(e=>{const s=work(e),m=muscle(e.title);if(!s.length)return;n+=s.length;by[m]=(by[m]||0)+s.length;
-  const h=hist(e.exercise_template_id,t),b=best(s),tp=top(s),pv=h[0]?.s,old=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0,o={title:e.title,state:'same',text:'',tip:'',sets:[]};ex.push(o);
+  const h=hist(e.exercise_template_id,t),b=best(s),tp=top(s),pv=h[0]?.s,old=h.length?Math.max(...h.flatMap(q=>q.s.map(e1))):0,o={title:e.title,state:'same',text:'',aim:'',sets:[]};ex.push(o);
   if(!b.weight_kg)o.text=h[0]?`Last time, ${ds(h[0].d)}: ${pv.map(x=>x.duration_seconds?x.duration_seconds+' seconds':pl(x.reps,'rep')).join(', ')}.`:'First time in your log.';
   else if(!h[0]||!best(pv).weight_kg)o.text='First time in your log, so this is your starting point.';
   else{const pb=best(pv),x=(e1(b)/e1(pb)-1)*100,gap=day(t)-day(h[0].d);
@@ -294,7 +312,9 @@ function review(w){
    else o.text=`Held steady with ${set(pb)} on ${ds(h[0].d)}.`}
   if(o.state==='up')ups.push(e.title);if(o.state==='down')downs.push(e.title);
   const weak=b.weight_kg&&tp.reps>=15&&m!=='Core';if(weak){light.push(e.title);o.text+=` ${tp.reps} reps on your heaviest set means it was too light.`}
-  if(b.weight_kg&&hist(e.exercise_template_id)[0]?.d===w.start_time){const q=rx(e.exercise_template_id,undefined,'ok',m==='Core');if(q.w)o.tip=`Next time: ${dose(q)}.`}
+  {const id=e.exercise_template_id,core=m==='Core',a=aim(s,core,felt(w.start_time),id),later=hist(id).filter(x=>+new Date(x.d)>t).at(-1),off=ago(w.start_time);o.id=id;o.aim=a.txt;
+   if(later){const hit=madeIt(a,later.s),y=best(later.s),z=y.weight_kg?set(y):y.reps?pl(Math.max(...later.s.map(x=>x.reps||0)),'rep'):Math.max(...later.s.map(x=>x.duration_seconds||0))+' seconds';o.hit=hit;o.then=hit?`You hit it on ${ds(later.d)} with ${z}.`:`Next time out, on ${ds(later.d)}, you got ${z}.`}
+   else if(off>21&&b.weight_kg){const q=rx(id,undefined,'ok',core);if(q.w)o.aim=`It's been ${off} days, so start with ${q.w} ${U()} for ${q.lo} to ${q.hi}, then work back to ${set(tp)}. `+say('You\'ve done it before.','You\'ve done it before, so it should come back quickly.','You\'ve done it before, and you\'ll do it again!')}}
   let k=0,prev=null;e.sets.forEach(x=>{if(!x.reps&&!x.duration_seconds)return;if(x.type==='warmup'){o.sets.push({n:'Warm-up',v:x.duration_seconds?x.duration_seconds+' sec':set(x),t:''});return}
    k++;const t=[],near=a=>a.filter(q=>q.weight_kg&&x.weight_kg&&Math.abs(q.weight_kg-x.weight_kg)<.3),was=near(pv||[]).reduce((r,q)=>Math.max(r,q.reps||0),0),[lo,hi]=m==='Core'?[12,20]:GOAL[$('goal').value];
    if(x.duration_seconds&&!x.reps){const q=pv?.[k-1]?.duration_seconds;t.push(!q?'Good starting point':x.duration_seconds>q?`${x.duration_seconds-q} seconds longer than last time`:x.duration_seconds<q?`${q-x.duration_seconds} seconds shorter than last time`:'Same as last time')}
@@ -317,7 +337,8 @@ function review(w){
  return {ex,good,fix,verdict:up>down&&up>=2?say('Strong session. You moved forward.','Strong session, with clear progress.','Great session! You moved forward.'):down>up?say('Below your usual. Here is why.','A step back from your usual.','Not your best day, but it still counts.'):n<8?say('Too short to count for much.','A short one.','Short, but you showed up.'):say('Solid work, with room to push.','Solid work.','Nice, steady work.'),sum:`${ds(t)}: ${pl(n,'working set')} in ${min} minutes, ${Math.round(vol).toLocaleString()} ${U()} lifted.`}}
 function feedback(){history();const w=W.find(w=>w.id===$('pick').value)||W[0];if(!w)return;const r=review(w);$('verdict').textContent=r.verdict;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',felt(w.start_time)===b.dataset.r));$('sum').textContent=r.sum;
  for(const [id,a,z] of [['good',r.good,'You showed up and logged it.'],['fix',r.fix,'Nothing big. Repeat it and add a little weight.']]){$(id).replaceChildren();(a.length?a:[z]).forEach(x=>add($(id),'li',x))}
- $('exs').replaceChildren();r.ex.forEach(o=>{const d=add($('exs'),'div',null,'ex '+o.state);add(d,'h3',o.title);add(d,'p',o.text,'st');const ol=add(d,'ol');o.sets.forEach(x=>{const li=add(ol,'li');add(li,'span',x.n);add(li,'b',x.v);add(li,'span',x.t)});if(o.tip)add(d,'p',o.tip)})}
+ $('exs').replaceChildren();r.ex.forEach(o=>{const d=add($('exs'),'div',null,'ex '+o.state);add(d,'h3',o.title);add(d,'p',o.text,'st');const ol=add(d,'ol');o.sets.forEach(x=>{const li=add(ol,'li');add(li,'span',x.n);add(li,'b',x.v);add(li,'span',x.t)});const z=add(d,'div',null,'rec');add(z,'b','Recommendation for next time');add(z,'p',o.aim);if(o.then)add(z,'p',o.then,o.hit?'hit':'')});
+ const c=$('rec'),m=r.ex.find(o=>o.id===P.lift)||r.ex[0];c.replaceChildren();c.hidden=!m;if(m){add(c,'h3',r.ex.some(o=>o.then)?'Your challenge from this workout':'Your challenge for next time');add(c,'p',`${m.title}: ${m.aim}`);const h=r.ex.filter(o=>o.hit).length,k=r.ex.filter(o=>o.then).length;if(k)add(c,'p',`You've hit ${h} of ${k} recommendations from this workout so far.`,h?'hit':'')}}
 let shown=8;function history(){const l=$('hl'),v=$('hf').value,ks=W.map(w=>[w,kind(w)]),types=[...new Set(ks.map(x=>x[1]).filter(Boolean))];$('hf').replaceChildren();add($('hf'),'option','All workouts').value='';Object.keys(TYPES).filter(t=>types.includes(t)).forEach(t=>{add($('hf'),'option',label(t)).value=t});$('hf').value=types.includes(v)?v:'';
  const a=ks.filter(x=>!$('hf').value||x[1]===$('hf').value);l.replaceChildren();a.slice(0,shown).forEach(([w,k])=>{const q=review(w),b=add(add(l,'li'),'button'),yr=new Date(w.start_time).getFullYear();
   add(b,'strong',`${new Date(w.start_time).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(yr!==new Date().getFullYear()?{year:'numeric'}:{})})}: ${k?label(k):'Core or cardio'}`);
@@ -369,7 +390,7 @@ function disarm(){armed=0;$('save').textContent=$('target').value?'Replace in He
 $('target').onchange=()=>{touched=1;disarm()};
 $('save').onclick=async()=>{const id=$('target').value,old=R.find(r=>r.id===id);
  if(id&&!armed){armed=1;$('save').textContent='Yes, replace it';$('msg').textContent=`This overwrites the exercises in “${old.title}”. Your logged workouts stay.`;return}
- const routine={title:'Spotter: '+title(),notes:'Suggested by Spotter',exercises:plan.map(p=>({exercise_template_id:p.id,superset_id:null,rest_seconds:p.rest,notes:`${dose(p)}. ${p.why}`,sets:Array.from({length:p.sets},()=>p.sec?{type:'normal',duration_seconds:p.sec}:{type:'normal',reps:p.lo,weight_kg:p.w?p.w*k2():null})}))};
+ const routine={title:'Spotter: '+title(),notes:'Suggested by Spotter',exercises:plan.map(p=>({exercise_template_id:p.id,superset_id:null,rest_seconds:p.rest,notes:`${dose(p)}. ${p.why}${p.push?' Challenge: '+p.push.txt:''}`,sets:Array.from({length:p.sets},()=>p.sec?{type:'normal',duration_seconds:p.sec}:{type:'normal',reps:p.lo,weight_kg:p.w?p.w*k2():null})}))};
  $('save').disabled=true;$('msg').textContent='Saving';
  try{await(id?api('routines/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({routine})}):api('routines',{method:'POST',body:JSON.stringify({routine:{...routine,folder_id:null}})}));
   $('msg').textContent='Saved. Open Hevy and start “'+routine.title+'”.';try{R=(await api('routines?page=1&pageSize=10')).routines||R;fill();draw()}catch{}}
@@ -378,7 +399,7 @@ $('save').onclick=async()=>{const id=$('target').value,old=R.find(r=>r.id===id);
 $('copy').onclick=()=>navigator.clipboard.writeText(text()).then(()=>$('msg').textContent='Copied.',()=>$('msg').textContent='Copying was blocked in this view.');
 $('ai').onclick=()=>{const w=W.find(w=>w.id===$('pick').value)||W[0],r=review(w);
  const log=W.slice(0,20).map(w=>`${new Date(w.start_time).toDateString()}: `+w.exercises.map(e=>`${e.title} ${work(e).map(s=>s.duration_seconds?s.duration_seconds+'s':set(s)).join(', ')}`).join('; ')).join('\n');
- const t=`Act as a ${say('blunt, fair strength coach. No sugar coating and no hype','balanced, honest strength coach','warm, encouraging strength coach who is still honest about problems')}. Use only the numbers below. Tell me what was good, what was poor, and one thing to change next time. ${P.name?`My name is ${P.name}. `:''}${P.target&&P.lift?`My goal is a ${P.target} ${U()} ${liftName(P.lift)} for one rep${P.by?' by '+P.by:''}. `:''}${P.days?`I want to train ${P.days} days a week. `:''}${felt(w.start_time)?`I rated the selected workout: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}. `:''}\n\nToday: ${new Date().toDateString()}\n\nMY LOG (newest first, warmups removed)\n${log}\n\nWORKOUT TO REVIEW: ${new Date(w.start_time).toDateString()}\nWent well: ${r.good.join(' ')}\nTo fix: ${r.fix.join(' ')}\nBy exercise: ${r.ex.map(o=>o.title+': '+o.text).join(' ')}\n\nPLAN FOR TODAY\n${text()}${B.length?`\n\nBODY WEIGHT\n${$('bh').textContent}. ${[...$('bl').children].map(x=>x.textContent).join(' ')}`:''}`;
+ const t=`Act as a ${say('blunt, fair strength coach. No sugar coating and no hype','balanced, honest strength coach','warm, encouraging strength coach who is still honest about problems')}. Use only the numbers below. Tell me what was good, what was poor, and one thing to change next time. ${P.name?`My name is ${P.name}. `:''}${P.target&&P.lift?`My goal is a ${P.target} ${U()} ${liftName(P.lift)} for one rep${P.by?' by '+P.by:''}. `:''}${P.days?`I want to train ${P.days} days a week. `:''}${felt(w.start_time)?`I rated the selected workout: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}. `:''}\n\nToday: ${new Date().toDateString()}\n\nMY LOG (newest first, warmups removed)\n${log}\n\nWORKOUT TO REVIEW: ${new Date(w.start_time).toDateString()}\nWent well: ${r.good.join(' ')}\nTo fix: ${r.fix.join(' ')}\nBy exercise: ${r.ex.map(o=>`${o.title}: ${o.text} Next: ${o.aim}`).join(' ')}\n\nPLAN FOR TODAY\n${text()}${B.length?`\n\nBODY WEIGHT\n${$('bh').textContent}. ${[...$('bl').children].map(x=>x.textContent).join(' ')}`:''}`;
  navigator.clipboard.writeText(t).then(()=>$('ans').textContent='Copied. Paste it into Claude.',()=>$('ans').textContent='Copying was blocked.')};
 $('pick').onchange=feedback;
 $('import').onclick=()=>$('csv').click();$('refresh').onclick=()=>src==='api'?sync():$('csv').click();
