@@ -79,6 +79,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <label>Goal lift<select id="plift"></select></label>
  <label>Goal weight for one rep<input id="ptarget" type="number" inputmode="decimal" min="1" step="any"></label>
  <label>Reach it by (optional)<input id="pby" type="date"></label></div>
+ <p><b>How much of each muscle do you want?</b><br>“A little” means one exercise mixed into another day, never a full day.</p><div class="form" id="mix"></div>
  <div id="no"></div><p class="note">Saves as you go, on this device only.</p></details></section>
 <section class="band fb"><div class="row"><h2>Workout feedback</h2><select id="pick" aria-label="Choose a workout"></select></div>
  <h3 id="verdict" style="margin-top:18px"></h3><p id="sum"></p>
@@ -112,7 +113,7 @@ const muscle=t=>{t=t.toLowerCase();for(const [m,r] of [['Core',/crunch|plank|leg
 let W=[],R=[],unit='lbs',src=null,at=0,focus=null,plan=[],swaps={},busy=0,armed=0;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('spotter-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('spotter-'+k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem('spotter-'+k)}catch{}}};
 // ---- About the person: goal, style, avoided exercises, and how each workout felt ----
-let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',avoid:[],...(LS.get('me')||{})},F=LS.get('felt')||{};
+let P={name:'',tone:'blunt',days:'',lift:'',target:'',by:'',avoid:[],mix:{},...(LS.get('me')||{})},F=LS.get('felt')||{};
 const say=(blunt,even,kind)=>({blunt,even,kind})[P.tone]||blunt,fkey=d=>String(Math.floor(new Date(d)/6e4)),felt=d=>F[fkey(d)];
 const liftName=id=>Object.values(CAT).flat().find(x=>x[1]===id)?.[2]||W.flatMap(w=>w.exercises).find(e=>e.exercise_template_id===id)?.title||'';
 const GOAL={muscle:[8,12,90],strength:[5,8,150],endurance:[12,16,60]};
@@ -129,8 +130,8 @@ const sets=(m,n,ref=Date.now())=>W.filter(w=>{const x=day(ref)-day(w.start_time)
 const round=v=>{const st=unit==='lbs'?(v<30?2.5:5):(v<14?1:2.5);return Math.max(st,Math.floor(v/st+.01)*st)};
 const since=n=>n===999?'not in log':n===0?'today':n===1?'yesterday':n+' days ago';
 function pickFocus(){
- const maj=['Legs','Chest','Back','Shoulders'].map(m=>({m,d:last(m),x:P.lift&&muscle(liftName(P.lift))===m?3:0})).filter(x=>x.d>=2).sort((a,b)=>b.d+b.x-a.d-a.x||G.indexOf(a.m)-G.indexOf(b.m));
- const a=focus||maj[0]?.m||'Core',b=maj.find(x=>x.m!==a)?.m;return [a,b]}
+ const maj=G.filter(m=>P.mix[m]!=='skip'&&(P.mix[m]==='more'||G.indexOf(m)<4)).map(m=>({m,d:last(m),x:(P.lift&&muscle(liftName(P.lift))===m?3:0)+(P.mix[m]==='more'?3:0)})).filter(x=>x.d>=2).sort((a,b)=>b.d+b.x-a.d-a.x||G.indexOf(a.m)-G.indexOf(b.m));
+ const a=focus||maj.find(x=>P.mix[x.m]!=='little')?.m||maj[0]?.m||'Core',b=maj.find(x=>x.m!==a)?.m;return [a,b]}
 function rx(id,kind,feel,core){
  const [lo,hi,rest]=core?[12,20,60]:GOAL[$('goal').value],h=hist(id),d=h[0]?ago(h[0].d):null,o={rest,lo,hi,sets:feel==='tired'||d===null||d>21?2:3,w:null};
  if(kind==='t'){const m=h[0]?Math.max(...h[0].s.map(s=>s.duration_seconds||0)):0;o.sec=m?m+5:30;o.why=m?`Last time ${m} seconds.`:'New for you. Stop when your hips sag.';return o}
@@ -148,16 +149,16 @@ function rx(id,kind,feel,core){
  if(feel==='tired'){o.w=round(o.w*.9);o.why+=' Cut 10% for today.'}
  o.w=Math.round(o.w*2)/2;return o}
 function build(){
- const [a,b]=pickFocus(),feel=$('feel').value,free=$('eq').value==='free',n={30:[2,1,1],45:[3,2,1],60:[4,3,1]}[$('time').value],used=new Set();plan=[];
+ const [a,b]=pickFocus(),feel=$('feel').value,free=$('eq').value==='free',n={30:[2,1,1],45:[3,2,1],60:[4,3,1]}[$('time').value],used=new Set(),lil=P.mix[b]==='little';if(lil){n[0]+=n[1]-1;n[1]=1}if(P.mix.Core==='skip')n[2]=0;plan=[];
  [[a,n[0]],[b,n[1]],[a==='Core'?null:'Core',n[2]]].forEach(([m,c])=>{if(!m)return;
-  const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])),gs=ok.find(x=>x[1]===P.lift)?.[0];[...new Set(ok.map(x=>x[0]))].sort((x,y)=>(y===gs)-(x===gs)).slice(0,c).forEach(slot=>{
+  const ok=CAT[m].filter(x=>(!free||x[3]==='F')&&!P.avoid.includes(x[1])),gs=ok.find(x=>x[1]===P.lift)?.[0];let sl=[...new Set(ok.map(x=>x[0]))].sort((x,y)=>(y===gs)-(x===gs));if(lil&&m===b&&!gs){const old=q=>Math.min(...ok.filter(x=>x[0]===q).map(x=>{const h=hist(x[1])[0];return h?ago(h.d):500}));sl=sl.slice(0,2).sort((x,y)=>old(y)-old(x))}sl.slice(0,c).forEach(slot=>{
    const rank=x=>{const h=hist(x[1])[0];return h?ago(h.d):500},o=ok.filter(x=>x[0]===slot&&!used.has(x[1])).sort((x,y)=>(y[1]===P.lift)-(x[1]===P.lift)||rank(x)-rank(y));if(!o.length)return;
    const key=m+slot,x=o[(swaps[key]||0)%o.length];used.add(x[1]);const r=rx(x[1],x[4],feel,m==='Core');
    if(feel==='fresh'&&r.sets===3&&plan.length<2)r.sets=4;plan.push({key,n:o.length,id:x[1],name:x[2],...r})})});
  return [a,b]}
 const dose=p=>p.sec?`${p.sets} × ${p.sec} seconds`:`${p.sets} × ${p.lo}–${p.hi} reps`+(p.w?` at ${p.w} ${U()}`:'');
 function add(p,tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;p.append(e);return e}
-function title(){const [a,b]=pickFocus();return b?`${a} and ${b.toLowerCase()}`:a}
+function title(){const [a,b]=pickFocus();return b?`${a} ${P.mix[b]==='little'?'with a little':'and'} ${b.toLowerCase()}`:a}
 function draw(){
  const [a,b]=build(),done=W.length&&ago(W[0].start_time)===0,run=[1,2,3].every(n=>W.some(w=>ago(w.start_time)===n));
  $('head').textContent=(done?'Next up: ':'')+(done?title().toLowerCase():title())+(done?'':' today');
@@ -189,7 +190,7 @@ function person(){
   li(`Comeback: ${pl(big.i+1,'training day')} since your ${big.n}-day break.`+(all?` ${back} of ${pl(all,'lift')} back to your best from the six months before it.`:''))}
  if(!$('prog').children.length)li('Set a goal below and Spotter will track it here.');
  $('no').replaceChildren();if(P.avoid.length){add($('no'),'p','Never suggested. Tap one to bring it back.');P.avoid.forEach(id=>{const b=add($('no'),'button',liftName(id)||id);b.onclick=()=>{P.avoid=P.avoid.filter(x=>x!==id);LS.set('me',P);draw()}})}}
-function form(){const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).some(s=>s.weight_kg))n.set(e.exercise_template_id,[(n.get(e.exercise_template_id)?.[0]||0)+1,e.title])}));
+function form(){$('mix').replaceChildren();G.forEach(m=>{const l=add($('mix'),'label',m),x=add(l,'select');x.id='mix'+m;[['','Normal'],['more','More'],['little','A little'],['skip','None']].forEach(([v,t])=>{add(x,'option',t).value=v});x.value=P.mix[m]||'';x.onchange=()=>{P.mix[m]=x.value;LS.set('me',P);focus=null;swaps={};draw();feedback()}});const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).some(s=>s.weight_kg))n.set(e.exercise_template_id,[(n.get(e.exercise_template_id)?.[0]||0)+1,e.title])}));
  const l=$('plift');l.replaceChildren();add(l,'option','Not set').value='';[...n].sort((a,b)=>b[1][0]-a[1][0]).slice(0,40).forEach(([id,[,t]])=>{add(l,'option',t).value=id});if(P.lift&&!n.has(P.lift))add(l,'option',liftName(P.lift)||'Saved lift').value=P.lift;
  for(const k of ['name','tone','days','lift','target','by'])if(document.activeElement!==$('p'+k))$('p'+k).value=P[k];
  let t;try{t=localStorage.getItem('spotter-time')}catch{}if(!t&&W.length){const m=W.slice(0,15).map(w=>(new Date(w.end_time)-new Date(w.start_time))/6e4).sort((a,b)=>a-b),x=m[m.length>>1];$('time').value=x<38?'30':x<53?'45':'60'}}
@@ -208,7 +209,7 @@ function review(w){
   if(tp.reps>=15&&m!=='Core')fix.push(`${e.title}: ${tp.reps} reps on your heaviest set means it was too light. Go up next time.`)});
  const i=W.indexOf(w),pv=W[i+1];if(pv){const g=day(t)-day(pv.start_time);if(g>10)fix.unshift(`${g} days off before this one. `+say('Nothing on this page matters more than showing up.','Showing up regularly matters most.','Coming back is the hard part, and you did it.'))}
  const wk=W.filter(x=>{const q=day(t)-day(x.start_time);return q>=0&&q<7}).length;if(wk>=3)good.unshift(`${wk} workouts in 7 days. That's the habit that gets results.`);
- const miss=G.slice(0,4).filter(m=>!sets(m,14,t));if(miss.length)fix.push(`No ${miss.map(m=>m.toLowerCase()).join(' or ')} work in the 14 days up to this workout.`);
+ const miss=G.slice(0,4).filter(m=>P.mix[m]!=='skip'&&!sets(m,14,t));if(miss.length)fix.push(`No ${miss.map(m=>m.toLowerCase()).join(' or ')} work in the 14 days up to this workout.`);
  if(n<8)fix.push(`Only ${pl(n,'working set')}. Aim for 10 or more.`);
  Object.entries(by).filter(([m,c])=>c>=9&&G.includes(m)).forEach(([m,c])=>good.push(`${c} working sets for ${m.toLowerCase()}. Enough to grow on.`));
  const min=Math.round((new Date(w.end_time)-t)/6e4),vol=w.exercises.flatMap(work).reduce((v,s)=>v+(s.weight_kg||0)*(s.reps||0),0)/k2();
