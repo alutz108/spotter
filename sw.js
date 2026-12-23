@@ -1,6 +1,6 @@
 // Lets Spotter open with no signal. App files come from the network first, so updates show up.
 // Calls to Hevy are never cached.
-const CACHE = 'spotter-v9';
+const CACHE = 'spotter-v10';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
