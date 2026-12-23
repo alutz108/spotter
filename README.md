@@ -5,9 +5,10 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Pick a workout:** chest, arms, legs, shoulders, back, push, pull, back/bi, full body, or full body without legs. Each gives you exercises, sets, reps and weights from your own history
 - **Or let it pick:** it finds the pattern in your recent workouts (a muscle split, push/pull, full body, or named routines like A, B, C, D) and gives you what comes next
 - **Workout history:** tap any workout you've logged to open feedback on the whole workout, each exercise and each set
-- **Muscle balance:** shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
+- **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
 - **Swap anything:** tap Swap to search every exercise for that muscle, filter by equipment, or add your own. Live sync brings in Hevy's full library and your custom exercises
+- **Monday meeting:** a review of last week plus targets for this one, tracked as you train
 - **Lift progress:** a chart for every lift, plus an alert next to any exercise that has stalled or is slipping, with a way to fix it
 - **Recommendations for next time:** a specific target for each exercise, like two more reps or five more pounds, and whether you hit it
 - **Adjusts** for how you feel, your goal, your time and your equipment (tap **Change** above the workout)
@@ -48,11 +49,16 @@ For your weight trend, add your **Export Measurements** file the same way. Live 
 
 Live sync has only been tested against a simulated Hevy server. If it says it couldn't reach Hevy while you're online, Hevy may not accept calls from web pages. The file import still works.
 
+## Backup
+
+**Settings > Backup** saves your goals, settings and check-ins, plus your log if you import files. It never includes your Hevy key.
+
 ## How it decides
 
 - **Pick for me:** looks at your workouts since your last break of more than three weeks, works out which pattern you're following, and picks what comes next. On a split, that's usually the muscle you've gone longest without, or the one you normally do after your last workout.
 - **Weights:** estimated from your best recent sets. If you hit the top of the rep range, the weight goes up. After more than 21 days away from an exercise, it drops the weight and does two sets.
 - **Up or down:** compares your best set with the last time you did that exercise, using estimated one-rep max. Up is more than 2.5% better; down is more than 5% worse.
+- **Research:** the main rules and their sources are listed in the app under **Coach > Why Spotter says this**. Weight jumps, stall rules and resets are coaching judgment.
 - **Stalled or slipping:** stalled means no new best in the last 3 sessions. Slipping means down two sessions in a row. Coming back from a long gap doesn't count as either.
 
 ## Files
