@@ -127,16 +127,6 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <p><b>How much of each muscle do you want?</b><br>“A little” means one exercise mixed into another day, never a full day.</p><div class="form" id="mix"></div>
  <p id="know"></p>
  <div id="no"></div><p class="note">Saves as you go, on this device only.</p></section>
-<section class="band" data-t="coach"><h2>Ask Claude about it</h2><p>Copies your recent log, the open workout's feedback and today's plan, ready to paste into a Claude chat.</p>
- <div class="row"><button class="main" id="ai">Copy for Claude</button><span id="ans" role="status"></span></div></section>
-<section class="band fb" data-t="coach" id="why2"><h2>Why Spotter says this</h2><p>The main rules, and where they come from.</p><ul class="ls">
-<li><b>About 10 sets a week per muscle is the goal for growth, at least twice a week.</b> <a href="https://acsm.org/resistance-training-guidelines-update-2026/">American College of Sports Medicine, 2026</a></li>
-<li><b>Helper muscles count as half a set.</b> Of the ways researchers tested, this one matched results best. <a href="https://pubmed.ncbi.nlm.nih.gov/41343037/">Pelland and others, Sports Medicine</a></li>
-<li><b>Many rep ranges build muscle. Heavier weight is better for strength.</b> So pick a range you'll push hard in. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">Schoenfeld and others, 2021</a></li>
-<li><b>For muscle, finish sets close to your limit.</b> It matters much less for strength. <a href="https://link.springer.com/article/10.1007/s40279-024-02069-2">Robinson and others, 2024</a></li>
-<li><b>Rest more than a minute between sets.</b> <a href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Singer and others, 2024</a></li>
-<li><b>Coaching judgment, not proven numbers:</b> how much weight to add, calling a lift stalled after three sessions, dropping 10% to reset, and easing back after a break.</li></ul>
-<p class="note">Spotter can't see your form or treat an injury. A trainer or doctor can.</p></section>
 </div>
 <section class="band fb" data-t="settings" id="conn"><h2>Hevy connection</h2><p id="state" hidden></p>
  <div class="cols"><div><h3>Import a file</h3><p>Works with free Hevy. In Hevy, open Profile, Settings, Export &amp; Import Data, Export Data, then Export Workouts. Save the file and choose it here. For your weight trend, do the same with Export Measurements.</p>
@@ -149,6 +139,14 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
 <section class="band fb" data-t="settings" id="bk"><h2>Backup</h2><p>Saves your goals, settings, targets and check-ins, plus your workout log if you use file import. Your Hevy key is never included.</p>
  <div class="row"><button id="bdl">Download backup</button><button id="bcp">Copy backup</button></div>
  <label class="bl">To restore, paste a backup here<textarea id="bta" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button id="brs">Restore</button><p id="bms" role="status"></p></section>
+<section class="band fb" data-t="settings" id="why2"><h2>Why Spotter says this</h2><p>The main rules, and where they come from.</p><ul class="ls">
+<li><b>About 10 sets a week per muscle is the goal for growth, at least twice a week.</b> <a href="https://acsm.org/resistance-training-guidelines-update-2026/">American College of Sports Medicine, 2026</a></li>
+<li><b>Helper muscles count as half a set.</b> Of the ways researchers tested, this one matched results best. <a href="https://pubmed.ncbi.nlm.nih.gov/41343037/">Pelland and others, Sports Medicine</a></li>
+<li><b>Many rep ranges build muscle. Heavier weight is better for strength.</b> So pick a range you'll push hard in. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/">Schoenfeld and others, 2021</a></li>
+<li><b>For muscle, finish sets close to your limit.</b> It matters much less for strength. <a href="https://link.springer.com/article/10.1007/s40279-024-02069-2">Robinson and others, 2024</a></li>
+<li><b>Rest more than a minute between sets.</b> <a href="https://pubmed.ncbi.nlm.nih.gov/39205815/">Singer and others, 2024</a></li>
+<li><b>Coaching judgment, not proven numbers:</b> how much weight to add, calling a lift stalled after three sessions, dropping 10% to reset, and easing back after a break.</li></ul>
+<p class="note">Spotter can't see your form or treat an injury. A trainer or doctor can.</p></section>
 <dialog id="sheet" aria-labelledby="sht"><div class="sh"><div class="row"><h2 id="sht"></h2><button id="shx">Close</button></div>
  <input id="shq" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off">
  <div class="chips" id="shm" role="group" aria-label="Muscle"></div><div class="chips" id="she" role="group" aria-label="Equipment"></div>
@@ -585,7 +583,7 @@ let bsure=0;$('bta').oninput=()=>{bsure=0;$('brs').textContent='Restore'};$('brs
  try{[...BK,'log'].forEach(k=>{if(typeof x.d[k]==='string'){JSON.stringify(x.d[k]);localStorage.setItem('spotter-'+k,x.d[k])}});location.reload()}catch{$('bms').textContent='This device wouldn\'t save it.'}};
 $('bdl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bk()],{type:'application/json'}));a.download='spotter-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);$('bms').textContent='If nothing downloaded, use Copy backup.'};
 // ---- Tabs ----
-const TABS=[['today','Today','<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>'],['history','History','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'],['progress','Progress','<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'],['coach','Coach','<path d="M4 5h16v11H11l-5 4v-4H4z"/>'],['settings','Settings','<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>']],
+const TABS=[['today','Today','<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>'],['history','History','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'],['progress','Progress','<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'],['settings','Settings','<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>']],
 VIEWS=[['meet','Meeting'],['over','Overview'],['lifts','Lifts'],['bal','Balance'],['wt','Weight']].filter(v=>document.querySelector(`[data-p=${v[0]}]`));
 let tab='today',view='meet';
 function go(t,v,stay){tab=t;if(v)view=v;$('nav').hidden=false;document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('off',e.dataset.t!==tab||!!e.dataset.p&&e.dataset.p!==view));document.querySelector('.hero').classList.toggle('slim',tab!=='today');
@@ -784,10 +782,6 @@ $('save').onclick=async()=>{const id=$('target').value,old=R.find(r=>r.id===id);
  catch(e){$('msg').textContent=e.message+' Check your routines in Hevy before trying again.'}
  finally{$('save').disabled=false;disarm()}};
 $('copy').onclick=()=>navigator.clipboard.writeText(text()).then(()=>$('msg').textContent='Copied.',()=>$('msg').textContent='Copying was blocked in this view.');
-$('ai').onclick=()=>{const w=W.find(w=>w.id===sel)||W[0],r=review(w);
- const log=W.slice(0,20).map(w=>`${new Date(w.start_time).toDateString()}: `+w.exercises.map(e=>`${e.title} ${work(e).map(s=>s.duration_seconds?s.duration_seconds+'s':set(s)).join(', ')}`).join('; ')).join('\n');
- const t=`Act as a ${say('blunt, fair strength coach. No sugar coating and no hype','balanced, honest strength coach','warm, encouraging strength coach who is still honest about problems')}. Use only the numbers below. Tell me what was good, what was poor, and one thing to change next time. ${P.name?`My name is ${P.name}. `:''}${P.target&&P.lift?`My goal is a ${P.target} ${U()} ${liftName(P.lift)} for one rep${P.by?' by '+P.by:''}. `:''}${P.days?`I want to train ${P.days} days a week. `:''}${felt(w.start_time)?`I rated the selected workout: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}. `:''}\n\nToday: ${new Date().toDateString()}\n\nMY LOG (newest first, warmups removed)\n${log}\n\nWORKOUT TO REVIEW: ${new Date(w.start_time).toDateString()}\nWent well: ${r.good.join(' ')}\nTo fix: ${r.fix.join(' ')}\nBy exercise: ${r.ex.map(o=>`${o.title}: ${o.text} Next: ${o.aim}`).join(' ')}\n\nPLAN FOR TODAY\n${text()}\n\nTHIS WEEK'S TARGETS: ${(score7(monday())||[]).map(x=>`${x.b} (${x.ok?'hit':x.s})`).join('; ')}\nHARD SETS, LAST 14 DAYS, HELPERS AT HALF: ${G.map(m=>`${m} ${loadOf(m,day(Date.now())-13,day(Date.now()))}`).join(', ')}\nRules to coach by: about 10 hard sets per muscle a week, each muscle trained at least twice a week, helper muscles count as half a set, any rep range from about 5 to 30 builds muscle if sets end near failure, heavier loads are better for strength, rest over a minute, add weight or reps over time, ease back after a layoff. Say when something is your judgment and not proven.\nSTALLED OR SLIPPING LIFTS: ${[...new Set(W.flatMap(w=>w.exercises.map(e=>e.exercise_template_id)))].map(id=>[id,fixFor(id)]).filter(x=>x[1]).map(([id,z])=>`${liftName(id)} (${z.what})`).join(', ')||'none'}${B.length?`\n\nBODY WEIGHT\n${$('bh').textContent}. ${[...$('bl').children].map(x=>x.textContent).join(' ')}`:''}`;
- navigator.clipboard.writeText(t).then(()=>$('ans').textContent='Copied. Paste it into Claude.',()=>$('ans').textContent='Copying was blocked.')};
 
 $('import').onclick=()=>$('csv').click();$('refresh').onclick=()=>src==='api'?sync():$('csv').click();
 $('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text();if(isBody(tx)){B=readBody(tx);LS.set('body',B);$('cmsg').textContent=`Added ${pl(B.length,'weigh-in')}.`+(W.length?'':' Now add your workouts file.');if(W.length){show();go('progress','wt')}return}const w=readCsv(tx),ok=keep(w,'csv');$('cmsg').textContent=ok?`Added ${pl(w.length,'workout')}.`:'Loaded, but this device wouldn\'t save it. You\'ll need to add the file again next time.';show();go('today')}catch(x){$('cmsg').textContent=x.message;if(W.length)go('settings');$('cmsg').scrollIntoView({block:'center'})}};

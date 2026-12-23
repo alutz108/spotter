@@ -14,9 +14,8 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Adjusts** for how you feel, your goal, your time and your equipment (tap **Change** above the workout)
 - **Personal:** your name, coaching style, weekly target, a goal lift, how much of each muscle group you want, how each workout felt, and exercises you never want to see
 - **Weight and strength:** charts the body weight you keep in Hevy and compares it with whether your lifts are going up
-- **Copy for Claude:** copies your log and plan so you can paste them into a Claude chat for a deeper review
 
-The menu at the bottom has five tabs: **Today**, **History**, **Progress**, **Coach** and **Settings**.
+The menu at the bottom has four tabs: **Today**, **History**, **Progress** and **Settings**.
 
 Your log stays on your phone. There is no server, account or tracking. Spotter isn't made by Hevy, and it isn't medical advice.
 
@@ -58,7 +57,7 @@ Live sync has only been tested against a simulated Hevy server. If it says it co
 - **Pick for me:** looks at your workouts since your last break of more than three weeks, works out which pattern you're following, and picks what comes next. On a split, that's usually the muscle you've gone longest without, or the one you normally do after your last workout.
 - **Weights:** estimated from your best recent sets. If you hit the top of the rep range, the weight goes up. After more than 21 days away from an exercise, it drops the weight and does two sets.
 - **Up or down:** compares your best set with the last time you did that exercise, using estimated one-rep max. Up is more than 2.5% better; down is more than 5% worse.
-- **Research:** the main rules and their sources are listed in the app under **Coach > Why Spotter says this**. Weight jumps, stall rules and resets are coaching judgment.
+- **Research:** the main rules and their sources are listed in the app under **Settings > Why Spotter says this**. Weight jumps, stall rules and resets are coaching judgment.
 - **Stalled or slipping:** stalled means no new best in the last 3 sessions. Slipping means down two sessions in a row. Coming back from a long gap doesn't count as either.
 
 ## Files
