@@ -9,10 +9,12 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Learns your habits:** favors the exercises you do most lately, remembers your swaps, and picks up exercises outside its own list once you've done them twice
 - **Lift progress:** a chart for every lift, plus an alert next to any exercise that has stalled or is slipping, with a way to fix it
 - **Recommendations for next time:** a specific target for each exercise, like two more reps or five more pounds, and whether you hit it
-- **Adjusts** for how you feel, your goal, your time and your equipment
+- **Adjusts** for how you feel, your goal, your time and your equipment (tap **Change** above the workout)
 - **Personal:** your name, coaching style, weekly target, a goal lift, how much of each muscle group you want, how each workout felt, and exercises you never want to see
 - **Weight and strength:** charts the body weight you keep in Hevy and compares it with whether your lifts are going up
 - **Copy for Claude:** copies your log and plan so you can paste them into a Claude chat for a deeper review
+
+The menu at the bottom has five tabs: **Today**, **History**, **Progress**, **Coach** and **Settings**.
 
 Your log stays on your phone. There is no server, account or tracking. Spotter isn't made by Hevy, and it isn't medical advice.
 

@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fffaf0,#1f1811);--ink:light-dark(#3a2a1b,#f6ead6);--mute:light-dark(#735f49,#c2ae92);--line:light-dark(#e6d5b8,#46382a);--soft:light-dark(#f6ead3,#2b2219);--hero:light-dark(#e6cb9c,#57432d);--hink:light-dark(#38281a,#fbf0dc);--sea:light-dark(#176b7a,#6cc3cf);--wave:light-dark(#2a8a99,#1d6472);--foam:light-dark(#fffaf0,#d9ece8);--good:light-dark(#1a6b57,#7fd0b4);--bad:light-dark(#a93f27,#f5a083)}
@@ -57,7 +57,14 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
 #ll>li{border-bottom:1px solid var(--line)}#ll .tag{margin-left:0;margin-top:6px}#ll svg{display:block;width:100%;height:190px;margin-top:8px}#ll svg text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;font:14px Barlow,sans-serif}.ld{padding-bottom:20px}.ld li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.ld li span{color:var(--mute)}#lmore{margin-top:14px}
 .br{display:grid;grid-template-columns:112px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.br i{display:block;height:12px;border-radius:6px;background:var(--sea);min-width:3px}.br b{text-align:right}.br.low i{background:var(--bad)}#bbar h3{font-size:19px;margin-top:10px}#bgap .rec button{margin-top:10px}
 .rec{background:var(--soft);border-radius:8px;padding:14px 16px;margin-top:12px}.rec b,.rec span{display:block}.rec p{margin:4px 0 0}.rec .hit{color:var(--good);font-weight:600}#rec{margin-top:24px}#rec p:first-of-type{font-size:19px;line-height:1.35}
-.sub{margin-top:26px}.ex{padding:16px 0;border-bottom:1px solid var(--line)}.ex h3{font-size:21px}.ex p{margin:4px 0}.ex .st{font-weight:600}.up .st{color:var(--good)}.down .st{color:var(--bad)}
+.off{display:none!important}body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}.hero{padding-top:max(14px,env(safe-area-inset-top,0px))}
+.slim{padding-bottom:30px}.slim>:not(.top,.wv){display:none}.slim .top{margin:0}.slim .wv{height:24px}
+#nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}#nav[hidden]{display:none}
+#nav button{flex:1 1 0;max-width:130px;border:0;background:none;color:var(--mute);font:600 13px/1.2 Barlow,sans-serif;padding:7px 2px;min-height:56px;display:grid;justify-items:center;align-content:center;gap:3px;border-radius:12px;position:relative}#nav button[aria-current=page]{color:var(--sea);background:var(--soft)}#nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav .dot::after{content:"";position:absolute;top:7px;left:calc(50% + 11px);width:10px;height:10px;border-radius:50%;background:var(--bad)}
+.seg{display:flex;gap:6px;padding-block:16px 4px}.seg button{flex:1 1 0;padding:6px 4px;font-weight:600;font-size:15px}.seg button[aria-pressed=true]{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+.sand{background:var(--hero);color:var(--hink);overflow:clip;margin-top:14px}.adj{background:var(--soft);padding-block:4px}.adj summary{list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}.adj summary::-webkit-details-marker{display:none}.adj summary::after{content:"Change";color:var(--sea)}.adj[open] summary::after{content:"Done"}.adj .ctl{padding-block:6px 14px}
+.ex summary{list-style:none;position:relative;padding:14px 34px 14px 0;font-weight:400}.ex summary::-webkit-details-marker{display:none}.ex summary::after{content:"+";position:absolute;right:8px;top:14px;font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--sea)}.ex[open] summary::after{content:"−"}
+.sub{margin-top:26px}.ex{border-bottom:1px solid var(--line)}.ex h3{font-size:21px}.ex p{margin:4px 0}.ex .st{font-weight:600}.up .st{color:var(--good)}.down .st{color:var(--bad)}
 .ex ol{margin:8px 0}.ex li{display:grid;grid-template-columns:66px 104px minmax(0,1fr);gap:8px;padding:6px 0;font-size:15px;align-items:baseline}.ex li b{font-variant-numeric:tabular-nums}.ex li span{color:var(--mute)}.ex li:nth-child(odd){background:var(--soft)}.ex li>:first-child{padding-left:8px}
 #hl li{border-bottom:1px solid var(--line)}#hl .hr,#ll .hr{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:12px 0}.hr strong,.hr span{display:block}.hr span{color:var(--mute);font-size:15px}.hr{position:relative;padding-right:40px!important}.hr::after{content:'+';position:absolute;right:10px;top:14px;font:700 26px/1 'Barlow Condensed',sans-serif;color:var(--sea)}.hr[aria-expanded=true]::after{content:'−'}#detail{padding:4px 0 24px}#hmore{margin-top:14px}
 .fb .rate{justify-content:flex-start;margin-top:12px}.rate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.acts{display:grid;gap:6px}#no button{margin:0 8px 8px 0}
@@ -68,23 +75,36 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <p id="hi" hidden></p><h1 id="head">Add your Hevy log</h1><p id="why">Spotter reads the workouts you log in Hevy, tells you what went well and what to fix, and plans your next one.</p>
  <p id="mine" hidden></p><button class="ghost" id="open" hidden>Personalize</button>
  <div class="types" id="types" role="group" aria-label="Choose a workout"></div>
- <div class="bar" id="bar"></div>
- <p id="cap" hidden>Plate size and number: working sets in the last 14 days. Tap a plate for that workout.</p>
 <svg class="wv" viewBox="0 0 1200 62" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--foam)" d="M0 22C100 4 200 4 300 20S500 38 600 20 800 2 900 18s200 20 300 2V62H0Z"/><path fill="var(--wave)" d="M0 32c100-18 200-18 300-2s200 18 300 0 200-18 300-2 200 20 300 2V62H0Z"/></svg>
 </header>
 <div id="app" hidden>
-<div class="band ctl">
+<details class="band adj" data-t="today" id="adj"><summary><span id="adjs">Adjust</span></summary><div class="ctl">
  <label>How you feel<select id="feel"><option value="ok">Normal</option><option value="fresh">Fresh</option><option value="tired">Tired or sore</option></select></label>
  <label>Goal<select id="goal"><option value="muscle">Build muscle</option><option value="strength">Get stronger</option><option value="endurance">Endurance</option></select></label>
  <label>Time<select id="time"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">60 min</option></select></label>
  <label>Equipment<select id="eq"><option value="gym">Full gym</option><option value="free">Free weights only</option></select></label>
-</div>
-<section class="band"><h2 id="ph">Suggested workout</h2><p id="lead"></p><ol id="plan"></ol>
+</div></details>
+<section class="band" data-t="today"><h2 id="ph">Suggested workout</h2><p id="lead"></p><ol id="plan"></ol>
  <div class="row"><select id="target" hidden aria-label="Where to save"></select><button class="main" id="save" hidden>Save to Hevy</button><button id="copy">Copy as text</button></div>
  <p id="msg" role="status"></p>
  <p class="note">Weights are estimates from your log. Drop the weight if form slips, and stop if something hurts.</p></section>
-<section class="band fb" id="you"><h2>Your progress</h2><ul id="prog"></ul>
- <details id="setup"><summary>Personalize Spotter</summary><div class="form">
+<nav class="band seg" data-t="progress" id="seg" aria-label="Progress views"></nav>
+<section class="band sand" data-t="progress" data-p="over" id="load"><h2>Sets in the last 14 days</h2><p>Bigger plate, more sets. Tap one for that workout.</p>
+ <div class="bar" id="bar"></div>
+</section>
+<section class="band" data-t="progress" data-p="over" id="you"><h2>Goals and consistency</h2><ul id="prog"></ul></section>
+<section class="band" data-t="progress" data-p="wt" id="body"><h2>Weight and strength</h2><h3 id="bh"></h3><svg id="bw" height="170" role="img" aria-label="Body weight over time"></svg><ul id="bl"></ul></section>
+<section class="band" data-t="progress" data-p="lifts" id="lifts"><h2>Lift progress</h2><p id="lsum"></p><ul id="ll"></ul><button id="lmore">Show all lifts</button></section>
+<section class="band" data-t="progress" data-p="bal" id="balance"><h2>Muscle balance</h2><p id="bsum"></p><div id="bgap"></div><div id="bbar" class="cols"></div></section>
+<section class="band fb first" data-t="history" id="history"><div class="row"><h2>Workout history</h2><select id="hf" aria-label="Filter by workout type"></select></div><p class="note">Tap a workout to see your feedback.</p>
+<ul id="hl"></ul><button id="hmore">Show more</button>
+<div id="park" hidden><div id="detail"><h3 id="verdict"></h3><p id="sum"></p>
+ <div class="row rate"><span>How did it feel?</span><button data-r="easy">Too easy</button><button data-r="right">About right</button><button data-r="hard">Too hard</button></div>
+ <div class="cols"><div class="g"><h3>What went well</h3><ul id="good"></ul></div><div class="b"><h3>What to fix</h3><ul id="fix"></ul></div></div>
+ <div id="rec" class="rec"></div>
+ <h3 class="sub">Exercise by exercise</h3><p class="note">Tap one for your sets and what to do next time.</p><div id="exs"></div>
+<p><button id="shut">Close</button></p></div></div></section>
+<section class="band" data-t="settings" id="me"><h2>Personalize</h2><div class="form">
  <label>Your name<input id="pname" autocomplete="given-name" maxlength="30"></label>
  <label>Coaching style<select id="ptone"><option value="blunt">Blunt</option><option value="even">Balanced</option><option value="kind">Encouraging</option></select></label>
  <label>Days a week you want to train<select id="pdays"><option value="">Not set</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -94,22 +114,11 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <label>Reach it by (optional)<input id="pby" type="date"></label></div>
  <p><b>How much of each muscle do you want?</b><br>“A little” means one exercise mixed into another day, never a full day.</p><div class="form" id="mix"></div>
  <p id="know"></p>
- <div id="no"></div><p class="note">Saves as you go, on this device only.</p></details></section>
-<section class="band fb" id="body"><h2>Weight and strength</h2><h3 id="bh"></h3><svg id="bw" height="170" role="img" aria-label="Body weight over time"></svg><ul id="bl"></ul></section>
-<section class="band fb" id="lifts"><h2>Lift progress</h2><p id="lsum"></p><ul id="ll"></ul><button id="lmore">Show all lifts</button></section>
-<section class="band fb" id="balance"><h2>Muscle balance</h2><p id="bsum"></p><div id="bgap"></div><div id="bbar" class="cols"></div></section>
-<section class="band fb" id="history"><div class="row"><h2>Workout history</h2><select id="hf" aria-label="Filter by workout type"></select></div><p class="note">Tap a workout to see your feedback.</p>
-<ul id="hl"></ul><button id="hmore">Show more</button>
-<div id="park" hidden><div id="detail"><h3 id="verdict"></h3><p id="sum"></p>
- <div class="row rate"><span>How did it feel?</span><button data-r="easy">Too easy</button><button data-r="right">About right</button><button data-r="hard">Too hard</button></div>
- <div class="cols"><div class="g"><h3>What went well</h3><ul id="good"></ul></div><div class="b"><h3>What to fix</h3><ul id="fix"></ul></div></div>
- <div id="rec" class="rec"></div>
- <h3 class="sub">Exercise by exercise</h3><div id="exs"></div>
-<p><button id="shut">Close</button></p></div></div></section>
-<section class="band coach"><h2>Ask Claude about it</h2><p>Copies your recent log, the open workout's feedback and today's plan, ready to paste into a Claude chat.</p>
+ <div id="no"></div><p class="note">Saves as you go, on this device only.</p></section>
+<section class="band" data-t="coach"><h2>Ask Claude about it</h2><p>Copies your recent log, the open workout's feedback and today's plan, ready to paste into a Claude chat.</p>
  <div class="row"><button class="main" id="ai">Copy for Claude</button><span id="ans" role="status"></span></div></section>
 </div>
-<section class="band fb" id="conn"><h2>Hevy connection</h2><p id="state" hidden></p>
+<section class="band fb" data-t="settings" id="conn"><h2>Hevy connection</h2><p id="state" hidden></p>
  <div class="cols"><div><h3>Import a file</h3><p>Works with free Hevy. In Hevy, open Profile, Settings, Export &amp; Import Data, Export Data, then Export Workouts. Save the file and choose it here. For your weight trend, do the same with Export Measurements.</p>
   <input type="file" id="csv" accept=".csv,text/csv,text/comma-separated-values" hidden><button class="main" id="import">Choose Hevy file</button></div>
  <div><h3>Live sync</h3><p>Needs Hevy Pro. Get your key in a browser at <a href="https://hevy.com/settings?developer">hevy.com/settings?developer</a>. Treat it like a password.</p>
@@ -117,6 +126,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}#prog li{p
  <p id="cmsg" role="status"></p>
  <div class="row"><label class="note">Weights in <select id="unit"><option value="lbs">pounds</option><option value="kg">kilograms</option></select></label><button id="wipe" hidden>Remove my data</button></div>
  <p class="note">Your log and key are stored only in this app on this device. The key is sent only to Hevy.</p></section>
+<nav id="nav" hidden aria-label="Main"></nav>
 <script>
 {
 const $=i=>document.getElementById(i),G=['Legs','Chest','Back','Shoulders','Arms','Core'],COL=['#176b7a','#f0a04b','#8ccfc0','#fff8ea','#6f4a2c','#c2502f'];
@@ -207,7 +217,7 @@ function pickNext(){
  if(style==='full'){const t=mix('Legs')==='skip'?'Upper':R6.find(x=>g(x.k)==='full').k;return {t,why:`You've been doing full body days: ${trail(x=>label(x.k).toLowerCase())}.`}}
  if(style==='ppl'){const c=['Push','Pull',...(own('Legs')?['Legs']:[])],at=t=>{const i=ks.findIndex(x=>x.k===t);return i<0?99:i},t=c.sort((a,b)=>at(b)-at(a))[0];return {t,why:`You're on a push/pull run: ${trail(x=>label(x.k).toLowerCase())}. ${label(t)} comes next.`}}
  const bb=R6.some(x=>x.k==='BackBi')&&!R6.some(x=>x.k==='Back'),cand=DAYS.filter(own).map(m=>({m,d:last(m)})),fresh=cand.filter(x=>x.d>=2),pool=(fresh.length?fresh:cand).sort((a,b)=>b.d+bonus(b.m)-a.d-bonus(a.m)||DAYS.indexOf(a.m)-DAYS.indexOf(b.m));
- if(!pool.length)return {t:full,why:'Your muscle settings rule out most workouts. You can change them under Personalize Spotter.'};
+ if(!pool.length)return {t:full,why:'Your muscle settings rule out most workouts. You can change them in Settings.'};
  let m=pool[0].m,learned='';
  if(pool[0].d<=10){const all=W.map(w=>({w,k:kind(w)})).filter(x=>x.k).map(x=>({...x,k:x.k==='BackBi'?'Back':x.k})),k0=all[0].k,nx={};let tot=0;for(let i=1;i+1<all.length;i++)if(all[i+1].k===k0&&all[i].k!==k0&&day(all[i].w.start_time)-day(all[i+1].w.start_time)<8){nx[all[i].k]=(nx[all[i].k]||0)+1;tot++}
   const y=Object.keys(nx).sort((a,b)=>nx[b]-nx[a])[0];if(y&&nx[y]>1&&nx[y]/tot>=.5&&pool.some(x=>x.m===y)){m=y;learned=` You usually follow ${k0.toLowerCase()} with it.`}}
@@ -232,11 +242,11 @@ function fixFor(id,t=trend(id)){if(!['stall','slip'].includes(t.state))return nu
  const tw=lb(Math.max(...run.slice(0,3).map(x=>top(x.s).weight_kg))),w=round(tw*.9),tr=top(run[0].s);
  if(t.state==='stall'&&tr.reps>hi)return {what,fix:`You keep getting ${tr.reps} reps, so the weight is what's holding you back. Go up to ${Math.max(tw+stepOf(tw),Math.floor(tw*1.05/stepOf(tw))*stepOf(tw))} ${U()} and work from ${lo}.`};
  return {what,w,lo,hi,fix:say(`Reset it. Take ${w} ${U()} for ${lo} to ${hi} clean reps next time, add a little each session, and go past ${tw}.`,`Try a reset: ${w} ${U()} for ${lo} to ${hi} clean reps next time, then build past ${tw}.`,`Every lifter hits this. Take one step back to ${w} ${U()} for ${lo} to ${hi} clean reps, then go past ${tw}!`)+(t.state==='slip'?' Check your sleep, food and rest days too.':'')+(every>9?` You're also only doing it about every ${every} days. Once a week would help.`:'')+swap}}
-function tag(p,id,t=trend(id).state,go=true){if(!['stall','slip'].includes(t))return;p.append(' ');const b=add(p,'button',TAG[t]+(t==='stall'?': needs a change':': needs work'),'tag '+t);b.onclick=()=>{lift=id;allLifts=true;lifts();$('ll').querySelector('[aria-expanded=true]')?.scrollIntoView({block:'start'})}}
+function tag(p,id,t=trend(id).state){if(!['stall','slip'].includes(t))return;p.append(' ');const b=add(p,'button',TAG[t]+(t==='stall'?': needs a change':': needs work'),'tag '+t);b.onclick=e=>{e.preventDefault();lift=id;allLifts=true;go('progress','lifts');$('ll').querySelector('[aria-expanded=true]')?.scrollIntoView({block:'start'})}}
 function lifts(){const n=new Map();W.forEach(w=>w.exercises.forEach(e=>{if(work(e).length)n.set(e.exercise_template_id,e.title)}));
  const rank={stall:0,slip:0},a=[...n].map(([id,title])=>({id,title,t:trend(id)})).filter(x=>x.t.h.length>1).sort((x,y)=>(rank[x.t.state]??1)-(rank[y.t.state]??1)||(y.id===P.lift)-(x.id===P.lift)||(x.t.state==='away')-(y.t.state==='away')||y.t.h.length-x.t.h.length);
  $('lifts').hidden=!a.length;const bad=a.filter(x=>x.t.state in rank).length,upn=a.filter(x=>x.t.state==='up').length;
- $('lsum').textContent=(bad?`${pl(bad,'lift')} ${bad===1?'needs':'need'} attention. `:'Nothing is stalled right now. ')+(upn?`${upn} moving up. `:'')+'Tap a lift for its chart.';
+ document.querySelector('[data-g=progress]').classList.toggle('dot',bad>0);$('lsum').textContent=(bad?`${pl(bad,'lift')} ${bad===1?'needs':'need'} attention. `:'Nothing is stalled right now. ')+(upn?`${upn} moving up. `:'')+'Tap a lift for its chart.';
  const l=$('ll');l.replaceChildren();a.filter((x,i)=>allLifts||i<6||x.id===lift).forEach(({id,title,t})=>{const on=id===lift,li=add(l,'li'),b=add(li,'button',null,'hr'),v=t.h.map(val),wt=t.h[0].s.some(q=>q.weight_kg),f=x=>wt?`${Math.round(x/k2())} ${U()}`:t.h[0].s.some(q=>q.reps)?pl(x,'rep'):x+' seconds';b.setAttribute('aria-expanded',on);
   add(b,'strong',title);add(b,'span',`${wt?'Estimated max':'Best'} ${f(v[0])} on ${ds(t.h[0].d)}, best ever ${f(Math.max(...v))}`);if(TAG[t.state])add(b,'em',TAG[t.state],'tag '+t.state).style.fontStyle='normal';
   b.onclick=()=>{lift=on?'':id;lifts();if(!on)$('ll').querySelector('[aria-expanded=true]')?.scrollIntoView({block:'start'})};
@@ -284,7 +294,16 @@ function rx(id,kind,feel,core){
  const fz=d<=21&&!fl&&fixFor(id);if(fz){o.push={txt:fz.w?'Make every rep clean today, then add a little each session.':fz.fix};if(fz.w){o.w=fz.w;o.why=`${prev} ${fz.what} Resetting to build past it.`}}
  if(feel==='tired'){o.push=null;o.w=round(o.w*.9);o.why+=' Cut 10% for today.'}
  o.w=Math.round(o.w*2)/2;return o}
-function choose(t){type=t;S0={...S};pins=[];touched=0;$('msg').textContent='';swaps={};LS.set('type',t?{t,d:day(Date.now())}:null);draw();$('ph').scrollIntoView({block:'start'})}
+// ---- Tabs ----
+const TABS=[['today','Today','<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>'],['history','History','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'],['progress','Progress','<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>'],['coach','Coach','<path d="M4 5h16v11H11l-5 4v-4H4z"/>'],['settings','Settings','<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>']],
+VIEWS=[['over','Overview'],['lifts','Lifts'],['bal','Balance'],['wt','Weight']].filter(v=>document.querySelector(`[data-p=${v[0]}]`));
+let tab='today',view='over';
+function go(t,v,stay){tab=t;if(v)view=v;$('nav').hidden=false;document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('off',e.dataset.t!==tab||!!e.dataset.p&&e.dataset.p!==view));document.querySelector('.hero').classList.toggle('slim',tab!=='today');
+ document.querySelectorAll('#nav button').forEach(b=>b.dataset.g===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ if(tab==='progress'&&W.length){lifts();bodyDraw()}if(!stay)scrollTo(0,0)}
+$('nav').innerHTML=TABS.map(([k,n,p])=>`<button data-g="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</button>`).join('');$('seg').innerHTML=VIEWS.map(([k,n])=>`<button data-v="${k}">${n}</button>`).join('');
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.g));document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>go('progress',b.dataset.v));
+function choose(t){type=t;S0={...S};pins=[];touched=0;$('msg').textContent='';swaps={};LS.set('type',t?{t,d:day(Date.now())}:null);draw();go('today');$('ph').scrollIntoView({block:'start'})}
 function buildType(key0){
  const T=TYPES[key0],free=$('eq').value==='free',feel=$('feel').value,used=new Set(),n=(T.c||[4,5,6])[{30:0,45:1,60:2}[$('time').value]],whole=!!T.c;plan=[];
  const g=Object.entries(CAT).flatMap(([m,l])=>l.filter(x=>x[1]===P.lift).map(x=>m+x[0]))[0];let legs=0;
@@ -315,10 +334,10 @@ function draw(){
  const bar=$('bar');bar.replaceChildren();G.forEach((m,i)=>{const n=sets(m,14),x=add(bar,'button');x.setAttribute('aria-pressed',ms.includes(m));x.onclick=()=>choose(m);
   const p=add(x,'div',null,'pl'),t=add(p,'i',n);t.style.cssText=`height:${44+Math.min(n,20)*5.6}px;`+(n?`background:${COL[i]};color:${['Chest','Back','Shoulders'].includes(m)?'#38281a':'#fff'}`:'border:2px dashed currentColor;background:var(--hero);box-shadow:none');
   add(x,'strong',m);const q=last(m);add(x,'small',q===999?'none':q===0?'today':q+'d ago')});
- $('cap').hidden=false;
+ $('adjs').textContent=['feel','goal','time','eq'].map(i=>$(i).selectedOptions[0].textContent).filter((x,i)=>i||x!=='Normal').join(', ');
  $('lead').textContent=stale.length?`First ${list(stale.map(m=>m.toLowerCase()))} work in ${Math.min(...stale.map(last))} days: two sets each and lighter weights on anything you've been away from. Expect some soreness.`:'Rest until your breathing settles, and keep one or two reps in reserve on each set.';
  const ol=$('plan');ol.replaceChildren();plan.forEach(p=>{const li=add(ol,'li'),l=add(li,'div');tag(add(l,'h3',p.name),p.id);add(l,'div',dose(p),'rx');add(l,'p',p.why);if(p.bal)add(l,'p',p.bal).style.fontWeight=600;if(p.push)add(l,'p','Challenge: '+p.push.txt).style.color='var(--ink)';if(p.id===P.lift)add(l,'p','Works toward your goal.').style.fontWeight=600;const ac=add(li,'div',null,'acts');
-  const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it under Personalize Spotter.`};
+  const nv=add(ac,'button','Never');nv.setAttribute('aria-label','Never suggest '+p.name);nv.onclick=()=>{P.avoid.push(p.id);LS.set('me',P);touched=0;draw();$('msg').textContent=`Spotter won't suggest ${p.name} again. Undo it in Settings.`};
   if(p.n>1){const s=document.createElement('button');s.textContent='Swap';ac.prepend(s);s.setAttribute('aria-label','Swap '+p.name);s.onclick=()=>{swaps[p.key]=(swaps[p.key]||0)+1;draw();const q=plan.find(x=>x.key===p.key);if(q&&q.id!==p.id){const c=(id,d)=>{S[id]=Math.max(-3,Math.min(3,(S[id]||0)+d))};c(p.id,-1);c(q.id,1);LS.set('swaps',S)}}}});
  if(!touched){const t='Spotter: '+title();$('target').value=(R.find(r=>r.title===t))?.id||''}
  disarm();person();bodyDraw();lifts();balanceDraw()}
@@ -369,7 +388,7 @@ function form(){$('mix').replaceChildren();G.forEach(m=>{const l=add($('mix'),'l
  let t;try{t=localStorage.getItem('spotter-time')}catch{}if(!t&&W.length){const m=W.slice(0,15).map(w=>(new Date(w.end_time)-new Date(w.start_time))/6e4).sort((a,b)=>a-b),x=m[m.length>>1];$('time').value=x<38?'30':x<53?'45':'60'}}
 for(const k of ['name','tone','days','lift','target','by','body'])$('p'+k).onchange=()=>{P[k]=$('p'+k).value.trim();LS.set('me',P);if(W.length){draw();feedback()}};
 {const t=LS.get('type');if(t?.d===day(Date.now())&&TYPES[t.t])type=t.t}
-$('open').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({block:'start'})};
+$('open').onclick=()=>go('settings');
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const w=W.find(w=>w.id===sel)||W[0],k=fkey(w.start_time);if(F[k]===b.dataset.r)delete F[k];else F[k]=b.dataset.r;LS.set('felt',F);feedback();draw()});
 function review(w){
  const t=+new Date(w.start_time),good=[],fix=[],ex=[],ups=[],downs=[],light=[];let up=0,down=0,n=0;const by={};
@@ -412,21 +431,21 @@ function review(w){
  return {ex,good,fix,verdict:up>down&&up>=2?say('Strong session. You moved forward.','Strong session, with clear progress.','Great session! You moved forward.'):down>up?say('Below your usual. Here is why.','A step back from your usual.','Not your best day, but it still counts.'):n<8?say('Too short to count for much.','A short one.','Short, but you showed up.'):say('Solid work, with room to push.','Solid work.','Nice, steady work.'),sum:`${ds(t)}: ${pl(n,'working set')} in ${min} minutes, ${Math.round(vol).toLocaleString()} ${U()} lifted.`}}
 function feedback(){history();const w=W.find(w=>w.id===sel);if(!w)return;const r=review(w);$('verdict').textContent=r.verdict;document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',felt(w.start_time)===b.dataset.r));$('sum').textContent=r.sum;
  for(const [id,a,z] of [['good',r.good,'You showed up and logged it.'],['fix',r.fix,'Nothing big. Repeat it and add a little weight.']]){$(id).replaceChildren();(a.length?a:[z]).forEach(x=>add($(id),'li',x))}
- $('exs').replaceChildren();r.ex.forEach(o=>{const d=add($('exs'),'div',null,'ex '+o.state);{const q=add(d,'h3',o.title);if(o.alert)tag(q,o.id)}add(d,'p',o.text,'st');const ol=add(d,'ol');o.sets.forEach(x=>{const li=add(ol,'li');add(li,'span',x.n);add(li,'b',x.v);add(li,'span',x.t)});const z=add(d,'div',null,'rec');add(z,'b','Recommendation for next time');add(z,'p',o.aim);if(o.then)add(z,'p',o.then,o.hit?'hit':'')});
+ $('exs').replaceChildren();r.ex.forEach(o=>{const d=add($('exs'),'details',null,'ex '+o.state),sm=add(d,'summary');d.open=!!o.alert;{const q=add(sm,'h3',o.title);if(o.alert)tag(q,o.id)}add(sm,'p',o.text,'st');const ol=add(d,'ol');o.sets.forEach(x=>{const li=add(ol,'li');add(li,'span',x.n);add(li,'b',x.v);add(li,'span',x.t)});const z=add(d,'div',null,'rec');add(z,'b','Recommendation for next time');add(z,'p',o.aim);if(o.then)add(z,'p',o.then,o.hit?'hit':'')});
  const c=$('rec'),m=r.ex.find(o=>o.id===P.lift)||r.ex[0];c.replaceChildren();c.hidden=!m;if(m){add(c,'h3',r.ex.some(o=>o.then)?'Your challenge from this workout':'Your challenge for next time');add(c,'p',`${m.title}: ${m.aim}`);const h=r.ex.filter(o=>o.hit).length,k=r.ex.filter(o=>o.then).length;if(k)add(c,'p',`You've hit ${h} of ${k} recommendations from this workout so far.`,h?'hit':'')}}
 function history(){$('park').append($('detail'));const l=$('hl'),v=$('hf').value,ks=W.map(w=>[w,kind(w)]),types=[...new Set(ks.map(x=>x[1]).filter(Boolean))];$('hf').replaceChildren();add($('hf'),'option','All workouts').value='';Object.keys(TYPES).filter(t=>types.includes(t)).forEach(t=>{add($('hf'),'option',label(t)).value=t});$('hf').value=types.includes(v)?v:'';
  const a=ks.filter(x=>!$('hf').value||x[1]===$('hf').value);l.replaceChildren();a.slice(0,shown).forEach(([w,k])=>{const q=review(w),on=w.id===sel,li=add(l,'li'),b=add(li,'button'),yr=new Date(w.start_time).getFullYear();
   add(b,'strong',`${new Date(w.start_time).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',...(yr!==new Date().getFullYear()?{year:'numeric'}:{})})}: ${k?label(k):'Core or cardio'}`);
   add(b,'span',`${pl(q.ex.length,'exercise')}, ${pl(q.ex.reduce((n,o)=>n+o.sets.filter(x=>x.n!=='Warm-up').length,0),'set')}.${on?'':' '+q.verdict}`+(felt(w.start_time)?` You said: ${({easy:'too easy',right:'about right',hard:'too hard'})[felt(w.start_time)]}.`:''));
   b.className='hr';b.setAttribute('aria-expanded',on);if(on)li.append($('detail'));b.onclick=()=>{sel=on?'':w.id;feedback();if(!on)$('hl').querySelector('[aria-expanded=true]')?.scrollIntoView({block:'start'})}});$('hmore').hidden=a.length<=shown}
-$('hmore').onclick=()=>{shown+=12;history()};$('hf').onchange=()=>{shown=8;history()};$('shut').onclick=()=>{sel='';history();$('history').scrollIntoView({block:'start'})};
+$('hmore').onclick=()=>{shown+=12;history()};$('hf').onchange=()=>{shown=8;history()};$('shut').onclick=()=>{sel='';history();scrollTo(0,0)};
 function fill(){habits();form();if(W.length){if(sel===null||sel===newest||sel&&!W.some(w=>w.id===sel))sel=W[0].id;newest=W[0].id}
  const t=$('target'),tv=t.value;t.replaceChildren();add(t,'option','As a new routine').value='';R.forEach(r=>{add(t,'option',`Replace routine “${r.title}”`).value=r.id});t.value=touched&&(!tv||R.some(r=>r.id===tv))?tv:''}
 const IDS={};Object.values(CAT).flat().forEach(x=>IDS[x[2].toLowerCase()]=x[1]);
 const slim=w=>({id:w.id,title:w.title,start_time:w.start_time,end_time:w.end_time,exercises:(w.exercises||[]).map(e=>({title:e.title,exercise_template_id:e.exercise_template_id,sets:(e.sets||[]).map(s=>({type:s.type,weight_kg:s.weight_kg,reps:s.reps,duration_seconds:s.duration_seconds}))}))});
 function keep(w,from){W=w.sort((a,b)=>new Date(b.start_time)-new Date(a.start_time)).slice(0,300);src=from;at=Date.now();return LS.set('log',{W,src,at})}
 function show(){const has=W.length>0,api=src==='api';$('app').hidden=!has;$('refresh').hidden=$('wipe').hidden=$('state').hidden=!has;$('save').hidden=$('target').hidden=!api;$('copy').className=api?'':'main';$('refresh').textContent=api?'Refresh':'Update log';
- if(!has)return;$('state').textContent=`${api?'Live sync':'Hevy file'}: ${pl(W.length,'workout')}, updated ${since(ago(at))}. Newest workout: ${ds(W[0].start_time)}.`;fill();draw();feedback();
+ if(!has)return;$('state').textContent=`${api?'Live sync':'Hevy file'}: ${pl(W.length,'workout')}, updated ${since(ago(at))}. Newest workout: ${ds(W[0].start_time)}.`;fill();draw();feedback();go(tab,view,true);
  if(!api&&ago(at)>0)$('why').textContent+=` This uses the file you added ${since(ago(at))}. If you've trained since, update your log.`}
 // ---- Hevy CSV export ----
 function csv(t){const out=[];let row=[],f='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.length>1)out.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
@@ -478,7 +497,7 @@ $('ai').onclick=()=>{const w=W.find(w=>w.id===sel)||W[0],r=review(w);
  navigator.clipboard.writeText(t).then(()=>$('ans').textContent='Copied. Paste it into Claude.',()=>$('ans').textContent='Copying was blocked.')};
 
 $('import').onclick=()=>$('csv').click();$('refresh').onclick=()=>src==='api'?sync():$('csv').click();
-$('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text();if(isBody(tx)){B=readBody(tx);LS.set('body',B);$('cmsg').textContent=`Added ${pl(B.length,'weigh-in')}.`+(W.length?'':' Now add your workouts file.');if(W.length){show();$('body').scrollIntoView()}return}const w=readCsv(tx),ok=keep(w,'csv');$('cmsg').textContent=ok?`Added ${pl(w.length,'workout')}.`:'Loaded, but this device wouldn\'t save it. You\'ll need to add the file again next time.';show();scrollTo(0,0)}catch(x){$('cmsg').textContent=x.message;$('conn').scrollIntoView()}};
+$('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const tx=await f.text();if(isBody(tx)){B=readBody(tx);LS.set('body',B);$('cmsg').textContent=`Added ${pl(B.length,'weigh-in')}.`+(W.length?'':' Now add your workouts file.');if(W.length){show();go('progress','wt')}return}const w=readCsv(tx),ok=keep(w,'csv');$('cmsg').textContent=ok?`Added ${pl(w.length,'workout')}.`:'Loaded, but this device wouldn\'t save it. You\'ll need to add the file again next time.';show();go('today')}catch(x){$('cmsg').textContent=x.message;if(W.length)go('settings');$('cmsg').scrollIntoView({block:'center'})}};
 $('connect').onclick=()=>{const k=$('key').value.trim();if(!k){$('key').focus();return}LS.set('key',k);$('key').value='';sync()};
 $('unit').onchange=()=>{unit=$('unit').value;LS.set('unit',unit);if(W.length)show()};
 let sure=0;$('wipe').onclick=()=>{if(!sure){sure=1;$('wipe').textContent='Yes, remove it all';return}['log','key','me','felt','body','swaps'].forEach(LS.del);location.reload()};
