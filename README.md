@@ -7,6 +7,7 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Workout history:** tap any workout you've logged to open feedback on the whole workout, each exercise and each set
 - **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
+- **Warm-ups:** suggests a weight and reps to warm up with, in the app and in the notes it saves to Hevy
 - **Swap anything:** tap Swap to search every exercise for that muscle, filter by equipment, or add your own. Live sync brings in Hevy's full library and your custom exercises
 - **4-week program:** the same lifts each week with rising effort, an easy fourth week, then a review that swaps out lifts that didn't move
 - **Trainer's note:** the likely reason behind each workout's numbers and the one change to make
