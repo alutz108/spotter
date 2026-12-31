@@ -7,6 +7,8 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Post-workout debrief:** tap any workout in History for a trainer-style talk through it: the best moment, what your sets say about effort and rest, how it fits your week, recovery, and your homework
 - **Scorecard and muscle count:** progress, hard sets, amount of work and pace, plus what each muscle got today and over 7 days
 - **Lift by lift:** every set explained, exact sets and reps for next time, and a form cue
+- **Body weight goal:** set a weight and date to get your weekly pace, monthly checkpoints and an estimate of body fat at your goal
+- **Old injuries:** tell it about a knee, shoulder, back or elbow. It leaves out the riskiest lifts, adds prep, and gives joint notes on the rest
 - **Check-in:** log how it felt, sleep, energy and anything that hurt. Pain takes the weight down next time
 - **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
