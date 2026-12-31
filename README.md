@@ -9,7 +9,7 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 - **Lift by lift:** every set explained, exact sets and reps for next time, and a form cue
 - **Fitness profile:** tap the circle at the top for your weight, body fat, goal, best lifts and joints. Add a weigh-in by hand if Hevy doesn't have it
 - **Body weight goal:** set a weight and date to get your weekly pace, monthly checkpoints and an estimate of body fat at your goal
-- **Old injuries:** tell it about a knee, shoulder, back or elbow. It leaves out the riskiest lifts, adds prep, and gives joint notes on the rest
+- **Old injuries:** tell it about a knee, shoulder, back or elbow. It leaves out the riskiest lifts, adds prep, and gives joint notes on the rest. A knee that gives out puts leg work on hold until you're cleared
 - **Check-in:** log how it felt, sleep, energy and anything that hurt. Pain takes the weight down next time
 - **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
