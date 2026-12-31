@@ -4,13 +4,15 @@ A daily workout coach that works alongside [Hevy](https://hevy.com). Keep loggin
 
 - **Pick a workout:** chest, arms, legs, shoulders, back, push, pull, back/bi, full body, or full body without legs. Each gives you exercises, sets, reps and weights from your own history
 - **Or let it pick:** it finds the pattern in your recent workouts (a muscle split, push/pull, full body, or named routines like A, B, C, D) and gives you what comes next
-- **Workout history:** tap any workout you've logged to open feedback on the whole workout, each exercise and each set
+- **Post-workout debrief:** tap any workout in History for a trainer-style talk through it: the best moment, what your sets say about effort and rest, how it fits your week, recovery, and your homework
+- **Scorecard and muscle count:** progress, hard sets, amount of work and pace, plus what each muscle got today and over 7 days
+- **Lift by lift:** every set explained, exact sets and reps for next time, and a form cue
+- **Check-in:** log how it felt, sleep, energy and anything that hurt. Pain takes the weight down next time
 - **Muscle balance:** counts helper muscles at half a set (triceps on bench, biceps on rows) and shows which parts of each muscle get your sets (upper chest, mid back, lower back, rear delts and so on) and mixes in an exercise for what's missing
 - **Learns your habits:** favors the exercises you do most lately, remembers swaps you choose to keep, and picks up exercises outside its own list once you've done them twice
 - **Warm-ups:** suggests a weight and reps to warm up with, in the app and in the notes it saves to Hevy
 - **Swap anything:** tap Swap to search every exercise for that muscle, filter by equipment, or add your own. Live sync brings in Hevy's full library and your custom exercises
 - **4-week program:** the same lifts each week with rising effort, an easy fourth week, then a review that swaps out lifts that didn't move
-- **Trainer's note:** the likely reason behind each workout's numbers and the one change to make
 - **Monday meeting:** a review of last week plus targets for this one, tracked as you train
 - **Lift progress:** a chart for every lift, plus an alert next to any exercise that has stalled or is slipping, with a way to fix it
 - **Recommendations for next time:** a specific target for each exercise, like two more reps or five more pounds, and whether you hit it
